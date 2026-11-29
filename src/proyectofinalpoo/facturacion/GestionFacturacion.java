@@ -1,25 +1,33 @@
 package proyectofinalpoo.facturacion;
 
+import proyectofinalpoo.Respuesta;
 import proyectofinalpoo.reservas.EstadoReserva;
 import proyectofinalpoo.reservas.Reserva;
 
 public class GestionFacturacion {
-    private final AlmacenamientoComprobante almacenamiento;
+
+    private final AlmacenamientoComprobante alm;
+    private int nro = 1;
 
     public GestionFacturacion(AlmacenamientoComprobante almacenamiento) {
-        this.almacenamiento = almacenamiento;
+        this.alm = almacenamiento;
     }
 
-    public void emitir(Reserva reserva, TipoComprobante tipo, String ruc, String razonSocial) {
-        if (reserva == null || reserva.getEstado() != EstadoReserva.FINALIZADA) {
-            System.out.println("Solo se puede facturar una reserva finalizada");
-            return;
+    public Respuesta emitir(Reserva reserva, TipoComprobante tipo, String ruc, String razonSocial) {
+        if (reserva.getEstado() != EstadoReserva.FINALIZADA) {
+            return new Respuesta(false, "Solo se puede facturar una reserva finalizada");
         }
-        if (tipo == TipoComprobante.FACTURA && (ruc == null || razonSocial == null)) {
-            System.out.println("La factura requiere RUC y razón social");
-            return;
+
+        if (tipo == TipoComprobante.FACTURA && (ruc.isEmpty() || razonSocial.isEmpty())) {
+            return new Respuesta(false, "La factura requiere RUC y razón social");
         }
-        Comprobante comprobante = new Comprobante(almacenamiento.siguienteNumero(), reserva, tipo, ruc, razonSocial);
-        almacenamiento.create(comprobante);
+
+        Comprobante comprobante = new Comprobante(reserva, tipo, ruc, razonSocial);
+        comprobante.setNumero(nro);
+        nro++;
+
+        alm.create(comprobante);
+
+        return new Respuesta(true, "Comprobante emitido correctamente");
     }
 }

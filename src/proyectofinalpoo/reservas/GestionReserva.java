@@ -3,8 +3,10 @@ package proyectofinalpoo.reservas;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import proyectofinalpoo.IGestion;
+import proyectofinalpoo.Respuesta;
 import proyectofinalpoo.empleados.Empleado;
 import proyectofinalpoo.facturacion.AlmacenamientoComprobante;
+import proyectofinalpoo.facturacion.Comprobante;
 import proyectofinalpoo.facturacion.GestionFacturacion;
 import proyectofinalpoo.facturacion.TipoComprobante;
 import proyectofinalpoo.canchas.AlmacenamientoCancha;
@@ -17,6 +19,7 @@ import proyectofinalpoo.servicios.PaquetePromocional;
 import proyectofinalpoo.servicios.ServicioAdicional;
 
 public class GestionReserva implements IGestion<Reserva> {
+
     private final AlmacenamientoReserva reservas;
     private final AlmacenamientoCancha canchas;
     private final AlmacenamientoJugador jugadores;
@@ -24,8 +27,7 @@ public class GestionReserva implements IGestion<Reserva> {
     private final AlmacenamientoComprobante comprobantes;
     private final GestionFacturacion facturacion;
 
-    public GestionReserva(AlmacenamientoReserva reservas, AlmacenamientoCancha canchas,
-            AlmacenamientoJugador jugadores, AlmacenamientoServicio servicios) {
+    public GestionReserva(AlmacenamientoReserva reservas, AlmacenamientoCancha canchas, AlmacenamientoJugador jugadores, AlmacenamientoServicio servicios) {
         this.reservas = reservas;
         this.canchas = canchas;
         this.jugadores = jugadores;
@@ -34,204 +36,267 @@ public class GestionReserva implements IGestion<Reserva> {
         this.facturacion = new GestionFacturacion(comprobantes);
     }
 
-    public AlmacenamientoComprobante getComprobantes() {
-        return comprobantes;
-    }
-
     @Override
-    public void registrar(Reserva reserva) {
-        registrar(reserva, null);
+    public Respuesta registrar(Reserva reserva) {
+        return registrar(reserva, null);
     }
 
-    public void registrar(Reserva reserva, Empleado recepcionista) {
-        if (reserva == null || reserva.getTitular() == null || reserva.getCancha() == null
-                || reserva.getFecha() == null || reserva.getHoraInicio() == null) {
-            System.out.println("Complete los datos obligatorios de la reserva");
-            return;
+    public Comprobante buscarComprobantePorReserva(int numeroReserva) {
+        for (Comprobante comprobante : comprobantes.find()) {
+            if (comprobante.getReserva().getNumero() == numeroReserva) {
+                return comprobante;
+            }
         }
-        if (jugadores.findOne(reserva.getTitular().getDni()) == null) {
-            System.out.println("El jugador titular no está registrado");
-            return;
+        return null;
+    }
+
+    public Respuesta registrar(Reserva reserva, Empleado recepcionista) {
+        if (!datosObligatorios(reserva)) {
+            return new Respuesta(false, "Complete los datos obligatorios de la reserva");
         }
+
+        // Verificar que la cancha no esté en mantenimiento
         Cancha cancha = canchas.findOne(reserva.getCancha().getCod());
-        if (cancha == null || cancha.getEstado() != EstadoCancha.DISPONIBLE) {
-            System.out.println("La cancha no está disponible");
-            return;
+
+        if (cancha == null || cancha.getEstado() == EstadoCancha.EN_MANTENIMIENTO) {
+            return new Respuesta(false, "La cancha seleccionada no está disponible para reservas");
         }
+
+        // Verificar que la reserva no se cruce con otra
+        Reserva cruce = buscarCruce(reserva);
+        if (cruce != null) {
+            return new Respuesta(false, "La cancha " + cancha.getNombre()
+                    + " ya está reservada de " + cruce.getHoraInicio()
+                    + " a " + cruce.getHoraFin());
+        }
+
+        // Verificar que la reserva tenga un horario válido (entre las 08:00 a 23:00 y puede durar de 1 a 3 horas solamente)
         if (!horarioValido(reserva)) {
-            System.out.println("La reserva debe estar dentro del horario 08:00 a 23:00 y durar de 1 a 3 horas");
-            return;
+            return new Respuesta(false, "La reserva debe estar dentro del horario 08:00 a 23:00 y durar de 1 a 3 horas");
         }
+
+        // Verificar que la cantidad de participantes no supere la capacidad de la cancha
         if (reserva.getParticipantesNro() > cancha.getCapacidadMaxima()) {
-            System.out.println("La cantidad de participantes supera la capacidad de la cancha");
-            return;
+            return new Respuesta(false, "La cantidad de participantes supera la capacidad de la cancha");
         }
-        if (hayCruce(reserva)) {
-            System.out.println("La cancha ya tiene una reserva en ese horario");
-            return;
-        }
-        ServicioPedido[] pedidos = reserva.getServicios();
-        for (int i = 0; i < pedidos.length; i++) {
-            if (servicios.findOne(pedidos[i].getServicio().getCodigo()) == null) {
-                System.out.println("El servicio solicitado no está registrado");
-                return;
-            }
-        }
-        PaquetePromocional[] paquetes = reserva.getPaquetes();
-        for (int i = 0; i < paquetes.length; i++) {
-            ServicioAdicional[] incluidos = paquetes[i].getServicios();
-            for (int j = 0; j < incluidos.length; j++) {
-                if (servicios.findOne(incluidos[j].getCodigo()) == null) {
-                    System.out.println("El servicio del paquete no está registrado");
-                    return;
-                }
-            }
-        }
+
+        // Verificar que exista suficiente stock de los servicios solicitados, incluyendo paquetes
         ServicioAdicional[] serviciosDisponibles = servicios.find();
-        for (int i = 0; i < serviciosDisponibles.length; i++) {
-            int cantidadSolicitada = cantidadSolicitada(reserva, serviciosDisponibles[i].getCodigo());
-            if (cantidadSolicitada > 0 && !serviciosDisponibles[i].tieneStock(cantidadSolicitada)) {
-                System.out.println("No hay stock suficiente del servicio solicitado");
-                return;
+
+        for (ServicioAdicional serviciosDisponible : serviciosDisponibles) {
+            int cantidadSolicitada = cantidadSolicitada(reserva, serviciosDisponible);
+            if (cantidadSolicitada > 0 && !serviciosDisponible.tieneStock(cantidadSolicitada)) {
+                return new Respuesta(false, "Stock insuficiente para el servicio " + serviciosDisponible.getNombre() + ": solicitado " + cantidadSolicitada + ", disponible " + serviciosDisponible.getStockDisponible());
             }
         }
-        for (int i = 0; i < serviciosDisponibles.length; i++) {
-            int cantidadSolicitada = cantidadSolicitada(reserva, serviciosDisponibles[i].getCodigo());
-            serviciosDisponibles[i].descontarStock(cantidadSolicitada);
+        
+        
+        // Descuenta los servicios del stock
+        for (ServicioAdicional serviciosDisponible : serviciosDisponibles) {
+            int cantidadSolicitada = cantidadSolicitada(reserva, serviciosDisponible);
+            serviciosDisponible.descontarStock(cantidadSolicitada);
         }
+
         reserva.setRecepcionista(recepcionista);
         reservas.create(reserva);
+
+        return new Respuesta(true, "Reserva N.° " + reserva.getNumero() + " registrada correctamente");
+    }
+
+    public boolean datosObligatorios(Reserva reserva) {
+        return reserva != null
+                && reserva.getTitular() != null
+                && reserva.getCancha() != null
+                && reserva.getFecha() != null
+                && reserva.getHoraInicio() != null;
     }
 
     private boolean horarioValido(Reserva reserva) {
         if (reserva.getDuracionHoras() < 1 || reserva.getDuracionHoras() > 3) {
             return false;
         }
+
         LocalTime inicio = reserva.getHoraInicio();
         LocalTime fin = reserva.getHoraFin();
+
         return !inicio.isBefore(LocalTime.of(8, 0)) && !fin.isAfter(LocalTime.of(23, 0));
     }
 
-    private boolean hayCruce(Reserva nueva) {
+    private Reserva buscarCruce(Reserva nueva) {
         Reserva[] existentes = reservas.find();
-        for (int i = 0; i < existentes.length; i++) {
-            Reserva actual = existentes[i];
+
+        for (Reserva actual : existentes) {
             if (actual.getCancha().getCod() == nueva.getCancha().getCod()
                     && actual.getFecha().equals(nueva.getFecha())
                     && actual.getEstado() != EstadoReserva.CANCELADA
                     && nueva.getHoraInicio().isBefore(actual.getHoraFin())
                     && actual.getHoraInicio().isBefore(nueva.getHoraFin())) {
-                return true;
+                return actual;
             }
         }
-        return false;
-    }
 
-    private int cantidadSolicitada(Reserva reserva, int codigoServicio) {
+        return null;
+    }
+    
+    // Calcula la cantidad solicitada por servicio incluyendo paquetes
+    private int cantidadSolicitada(Reserva reserva, ServicioAdicional servicio) {
         int cantidad = 0;
+
         ServicioPedido[] pedidos = reserva.getServicios();
-        for (int i = 0; i < pedidos.length; i++) {
-            if (pedidos[i].getServicio().getCodigo() == codigoServicio) {
-                cantidad += pedidos[i].getCantidad();
+
+        for (ServicioPedido pedido : pedidos) {
+            if (pedido.getServicio().equals(servicio)) {
+                cantidad += pedido.getCantidad();
             }
         }
+
         PaquetePromocional[] paquetes = reserva.getPaquetes();
-        for (int i = 0; i < paquetes.length; i++) {
-            ServicioAdicional[] incluidos = paquetes[i].getServicios();
-            for (int j = 0; j < incluidos.length; j++) {
-                if (incluidos[j].getCodigo() == codigoServicio) cantidad++;
+
+        for (PaquetePromocional paquete : paquetes) {
+            ServicioAdicional[] incluidos = paquete.getServicios();
+            for (ServicioAdicional incluido : incluidos) {
+                if (incluido.equals(servicio)) {
+                    cantidad++;
+                }
             }
         }
+
         return cantidad;
     }
 
     private float calcularAlquiler(Reserva reserva) {
         float alquiler = 0;
+
         for (int i = 0; i < reserva.getDuracionHoras(); i++) {
             alquiler += reserva.getCancha().getTarifa(reserva.getHoraInicio().plusHours(i));
         }
+
         return alquiler;
     }
 
-    public void confirmar(int numero, float adelanto) {
+    public Respuesta confirmar(int numero) {
         Reserva reserva = reservas.findOne(numero);
+
         if (reserva == null || reserva.getEstado() != EstadoReserva.PENDIENTE) {
-            return;
+            return new Respuesta(false, "La reserva no existe o no está pendiente");
         }
+
         float alquiler = calcularAlquiler(reserva);
-        if (adelanto < alquiler * 0.5f) {
-            System.out.println("El adelanto debe cubrir al menos el 50% del alquiler");
-            return;
-        }
-        reserva.registrarAdelanto(adelanto);
+        
+        reserva.registrarAdelanto(alquiler * 0.5f);
         reserva.cambiarEstado(EstadoReserva.CONFIRMADA, "Reserva confirmada con adelanto");
+
+        return new Respuesta(true, "Reserva confirmada correctamente");
     }
 
-    public void iniciar(int numero) {
-        iniciar(numero, null);
+    public Respuesta iniciar(int numero) {
+        return iniciar(numero, null);
     }
 
-    public void iniciar(int numero, Empleado encargado) {
+    public Respuesta iniciar(int numero, Empleado encargado) {
         Reserva reserva = reservas.findOne(numero);
+
         if (reserva == null || reserva.getEstado() != EstadoReserva.CONFIRMADA) {
-            return;
+            return new Respuesta(false, "La reserva no existe o no está confirmada");
         }
+
         reserva.setEncargado(encargado);
         reserva.cambiarEstado(EstadoReserva.EN_JUEGO, "Partido iniciado");
         reserva.getCancha().reservar();
+
+        return new Respuesta(true, "Partido iniciado correctamente");
     }
 
-    public void finalizar(int numero) {
-        finalizar(numero, TipoComprobante.BOLETA, null, null);
+    public Respuesta finalizar(int numero) {
+        return finalizar(numero, TipoComprobante.BOLETA, null, null);
     }
 
-    public void finalizar(int numero, TipoComprobante tipo, String ruc, String razonSocial) {
+    public Respuesta finalizar(int numero, TipoComprobante tipo, String ruc, String razonSocial) {
         Reserva reserva = reservas.findOne(numero);
+
         if (reserva == null || reserva.getEstado() != EstadoReserva.EN_JUEGO) {
-            return;
+            return new Respuesta(false, "La reserva no existe o no está en juego");
         }
+
         reserva.cambiarEstado(EstadoReserva.FINALIZADA, "Partido finalizado");
         reserva.getCancha().disponible();
+
         int dniTitular = reserva.getTitular().getDni();
         jugadores.registrarReservaFinalizada(dniTitular);
+
         Jugador titularActualizado = jugadores.findOne(dniTitular);
+
         if (titularActualizado != null) {
             reserva.actualizarTitular(titularActualizado);
         }
-        facturacion.emitir(reserva, tipo, ruc, razonSocial);
+
+        Respuesta res = facturacion.emitir(reserva, tipo, ruc, razonSocial);
+        
+        if (!res.isExitoso()) {
+            return res;
+        }
+
+        return new Respuesta(true, "Reserva finalizada correctamente");
     }
 
-    public void cancelar(int numero) {
+    public Respuesta cancelar(int numero) {
         Reserva reserva = reservas.findOne(numero);
-        if (reserva == null || reserva.getEstado() == EstadoReserva.FINALIZADA
+
+        if (reserva == null) {
+            return new Respuesta(false, "La reserva no existe");
+        }
+
+        if (reserva.getEstado() == EstadoReserva.FINALIZADA
                 || reserva.getEstado() == EstadoReserva.CANCELADA) {
-            return;
+            return new Respuesta(false, "La reserva ya fue finalizada o cancelada");
         }
+
         if (reserva.getEstado() == EstadoReserva.EN_JUEGO) {
-            return;
+            return new Respuesta(false, "No se puede cancelar una reserva en juego");
         }
+
         LocalDateTime inicioReserva = LocalDateTime.of(reserva.getFecha(), reserva.getHoraInicio());
+
         boolean devuelveAdelanto = !LocalDateTime.now().plusHours(24).isAfter(inicioReserva);
+
         if (devuelveAdelanto) {
             reserva.devolverAdelanto();
             reserva.cambiarEstado(EstadoReserva.CANCELADA, "Cancelada: adelanto devuelto");
         } else {
             reserva.cambiarEstado(EstadoReserva.CANCELADA, "Cancelada: adelanto retenido");
         }
+
         ServicioAdicional[] serviciosDisponibles = servicios.find();
-        for (int i = 0; i < serviciosDisponibles.length; i++) {
-            int cantidadSolicitada = cantidadSolicitada(reserva, serviciosDisponibles[i].getCodigo());
-            serviciosDisponibles[i].devolverStock(cantidadSolicitada);
+
+        for (ServicioAdicional serviciosDisponible : serviciosDisponibles) {
+            int cantidadSolicitada = cantidadSolicitada(reserva, serviciosDisponible);
+            serviciosDisponible.devolverStock(cantidadSolicitada);
+        }
+
+        if (devuelveAdelanto) {
+            return new Respuesta(true, "Reserva cancelada correctamente. Adelanto devuelto");
+        } else {
+            return new Respuesta(true, "Reserva cancelada correctamente. Adelanto retenido");
         }
     }
 
     @Override
-    public void modificar(int id, Reserva data) {
-        System.out.println("Una reserva confirmada se modifica mediante cancelación y una nueva reserva");
+    public Respuesta modificar(int id, Reserva data) {
+        return new Respuesta(false, "Una reserva confirmada se modifica mediante cancelación y una nueva reserva");
     }
 
     @Override
-    public void eliminar(int id) {
-        System.out.println("Las reservas conservan su historial; use cancelar");
+    public Respuesta eliminar(int id) {
+        return new Respuesta(false, "Las reservas conservan su historial; use cancelar");
+    }
+
+    @Override
+    public Reserva[] buscar() {
+        return reservas.find();
+    }
+
+    @Override
+    public Reserva buscar(int id) {
+        return reservas.findOne(id);
     }
 }

@@ -3,13 +3,11 @@ package proyectofinalpoo.canchas;
 import proyectofinalpoo.IAlmacenamiento;
 
 public class AlmacenamientoCancha implements IAlmacenamiento<Cancha> {
-    private static final int CAPACIDAD = 100;
-
     private Cancha[] canchas;
     private int canchasNro;
 
     public AlmacenamientoCancha() {
-        this.canchas = new Cancha[CAPACIDAD];
+        this.canchas = new Cancha[100];
         this.canchasNro = 0;
     }
 

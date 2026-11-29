@@ -3,13 +3,12 @@ package proyectofinalpoo.empleados;
 import proyectofinalpoo.IAlmacenamiento;
 
 public class AlmacenamientoEmpleado implements IAlmacenamiento<Empleado> {
-    private static final int CAPACIDAD = 100;
 
     private Empleado[] empleados;
     private int empleadosNro;
 
     public AlmacenamientoEmpleado() {
-        this.empleados = new Empleado[CAPACIDAD];
+        this.empleados = new Empleado[100];
         this.empleadosNro = 0;
     }
 

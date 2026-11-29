@@ -10,8 +10,8 @@ package proyectofinalpoo.canchas;
  */
 public class CanchaFutbol7 extends Cancha {
 
-    public CanchaFutbol7(int cod, String nombre, int capacidadMaxima, float tarifaBase) {
-        super(cod, nombre, capacidadMaxima, tarifaBase);
+    public CanchaFutbol7(String nombre, int capacidadMaxima, float tarifaBase) {
+        super(nombre, "Futbol 7", capacidadMaxima, tarifaBase);
     }
 
     @Override

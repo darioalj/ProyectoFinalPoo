@@ -11,7 +11,7 @@ package proyectofinalpoo.jugadores;
 public class JugadorFrecuente extends Jugador {
     
     public JugadorFrecuente(int dni, String nombres, String apellidos, int telefono, String correo) {
-        super(dni, nombres, apellidos, telefono, correo);
+        super(dni, nombres, apellidos, telefono, correo, "Frecuente");
     }
 
     @Override

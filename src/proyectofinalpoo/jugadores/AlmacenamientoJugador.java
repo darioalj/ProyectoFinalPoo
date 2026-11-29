@@ -3,13 +3,11 @@ package proyectofinalpoo.jugadores;
 import proyectofinalpoo.IAlmacenamiento;
 
 public class AlmacenamientoJugador implements IAlmacenamiento<Jugador> {
-    private static final int CAPACIDAD = 100;
-
     private Jugador[] jugadores;
     private int jugadoresNro;
 
     public AlmacenamientoJugador() {
-        jugadores = new Jugador[CAPACIDAD];
+        jugadores = new Jugador[100];
         jugadoresNro = 0;
     }
 
@@ -89,15 +87,13 @@ public class AlmacenamientoJugador implements IAlmacenamiento<Jugador> {
         Jugador actual = jugadores[indice];
 
         if (actual.getReservasFinalizadas() >= 5 && !(actual instanceof JugadorFrecuente)) {
-            JugadorFrecuente frecuente = new JugadorFrecuente(actual.getDni(), actual.getNombres(),
-                    actual.getApellidos(), actual.getTelefono(), actual.getCorreo());
+            JugadorFrecuente frecuente = new JugadorFrecuente(actual.getDni(), actual.getNombres(), actual.getApellidos(), actual.getTelefono(), actual.getCorreo());
             frecuente.setReservasFinalizadas(actual.getReservasFinalizadas());
             jugadores[indice] = frecuente;
         }
 
         if (actual.getReservasFinalizadas() < 5 && !(actual instanceof JugadorRegular)) {
-            JugadorRegular regular = new JugadorRegular(actual.getDni(), actual.getNombres(),
-                    actual.getApellidos(), actual.getTelefono(), actual.getCorreo());
+            JugadorRegular regular = new JugadorRegular(actual.getDni(), actual.getNombres(), actual.getApellidos(), actual.getTelefono(), actual.getCorreo());
             regular.setReservasFinalizadas(actual.getReservasFinalizadas());
             jugadores[indice] = regular;
         }

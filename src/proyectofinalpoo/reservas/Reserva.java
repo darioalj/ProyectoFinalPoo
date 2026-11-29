@@ -32,28 +32,30 @@ public class Reserva {
     private Empleado encargado;
 
     public Reserva(Jugador titular, Cancha cancha, LocalDate fecha,
-            LocalTime horaInicio, int duracionHoras, int capacidadParticipantes,
-            int capacidadServicios, int capacidadPaquetes) {
+            LocalTime horaInicio, int duracionHoras) {
         this.numero = 0;
         this.titular = titular;
         this.cancha = cancha;
         this.fecha = fecha;
         this.horaInicio = horaInicio;
         this.duracionHoras = duracionHoras;
-        this.participantes = new Jugador[capacidadParticipantes];
-        this.ingresantes = new Jugador[capacidadParticipantes];
-        this.servicios = new ServicioPedido[capacidadServicios];
-        this.paquetes = new PaquetePromocional[capacidadPaquetes];
+        this.participantes = new Jugador[100];
+        this.ingresantes = new Jugador[100];
+        this.servicios = new ServicioPedido[100];
+        this.paquetes = new PaquetePromocional[100];
         this.historial = new String[10];
         this.estado = EstadoReserva.PENDIENTE;
+        
         this.historialNro = 0;
         this.adelanto = 0;
         this.adelantoDevuelto = 0;
         this.cargosIncidencias = 0;
+        
         if (titular != null && participantesNro < participantes.length) {
             participantes[participantesNro] = titular;
             participantesNro++;
         }
+        
         registrarCambio("Reserva creada: PENDIENTE");
     }
 
@@ -236,10 +238,9 @@ public class Reserva {
 
     private void registrarCambio(String detalle) {
         if (historialNro == historial.length) {
-            String[] ampliado = new String[historial.length * 2];
-            for (int i = 0; i < historialNro; i++) ampliado[i] = historial[i];
-            historial = ampliado;
+            return;
         }
+        
         historial[historialNro++] = detalle;
     }
 

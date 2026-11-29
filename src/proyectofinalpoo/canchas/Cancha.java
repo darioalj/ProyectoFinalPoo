@@ -13,13 +13,14 @@ import java.time.LocalTime;
 public abstract class Cancha {
     private int cod;
     private String nombre;
+    private String tipo;
     private int capacidadMaxima;
     private float tarifaBase;
     private EstadoCancha estado;
 
-    public Cancha(int cod, String nombre, int capacidadMaxima, float tarifaBase) {
-        this.cod = cod;
+    public Cancha(String nombre, String tipo, int capacidadMaxima, float tarifaBase) {
         this.nombre = nombre;
+        this.tipo = tipo;
         this.capacidadMaxima = capacidadMaxima;
         this.tarifaBase = tarifaBase;
         this.estado = EstadoCancha.EN_MANTENIMIENTO;
@@ -39,6 +40,10 @@ public abstract class Cancha {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+    
+    public String getTipo() {
+        return tipo;
     }
 
     public int getCapacidadMaxima() {
@@ -82,16 +87,21 @@ public abstract class Cancha {
         this.estado = estado;
     }
 
-    public void reservar() {
+    public boolean reservar() {
         if (estado == EstadoCancha.EN_MANTENIMIENTO) {
-            System.out.println("Las canchas en mantenimiento no se pueden reservar");
-            return;
+            return false;
         }
         
         this.estado = EstadoCancha.OCUPADA;
+        return true;
     }
     
     public void disponible() {
         this.estado = EstadoCancha.DISPONIBLE;
+    }
+
+    @Override
+    public String toString() {
+        return nombre;
     }
 }

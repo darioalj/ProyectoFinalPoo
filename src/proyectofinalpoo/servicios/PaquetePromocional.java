@@ -7,16 +7,19 @@ public class PaquetePromocional {
     private int serviciosNro;
     private float precioPromocional;
 
-    public PaquetePromocional(int codigo, String nombre, int capacidadServicios, float precioPromocional) {
-        this.codigo = codigo;
+    public PaquetePromocional(String nombre, float precioPromocional) {
         this.nombre = nombre;
-        this.servicios = new ServicioAdicional[capacidadServicios];
+        this.servicios = new ServicioAdicional[100];
         this.serviciosNro = 0;
         this.precioPromocional = precioPromocional;
     }
 
     public int getCodigo() {
         return codigo;
+    }
+    
+    public void setCodigo(int codigo) {
+        this.codigo = codigo;
     }
 
     public String getNombre() {
@@ -33,6 +36,10 @@ public class PaquetePromocional {
 
     public void setPrecioPromocional(float precioPromocional) {
         this.precioPromocional = precioPromocional;
+    }
+    
+    public void limpiarServicios() {
+        this.servicios = new ServicioAdicional[100];
     }
 
     public boolean agregarServicio(ServicioAdicional servicio) {
@@ -68,5 +75,10 @@ public class PaquetePromocional {
             resultado[i] = servicios[i];
         }
         return resultado;
+    }
+
+    @Override
+    public String toString() {
+        return nombre;
     }
 }

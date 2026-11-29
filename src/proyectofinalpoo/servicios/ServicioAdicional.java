@@ -6,8 +6,7 @@ public class ServicioAdicional {
     private float precioUnitario;
     private int stockDisponible;
 
-    public ServicioAdicional(int codigo, String nombre, float precioUnitario, int stockDisponible) {
-        this.codigo = codigo;
+    public ServicioAdicional(String nombre, float precioUnitario, int stockDisponible) {
         this.nombre = nombre;
         this.precioUnitario = precioUnitario;
         this.stockDisponible = stockDisponible;
@@ -15,6 +14,10 @@ public class ServicioAdicional {
 
     public int getCodigo() {
         return codigo;
+    }
+    
+    public void setCodigo(int codigo) {
+        this.codigo = codigo;
     }
 
     public String getNombre() {
@@ -58,5 +61,10 @@ public class ServicioAdicional {
         if (cantidad > 0) {
             stockDisponible += cantidad;
         }
+    }
+
+    @Override
+    public String toString() {
+        return nombre;
     }
 }

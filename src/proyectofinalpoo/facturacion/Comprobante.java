@@ -5,6 +5,7 @@ import proyectofinalpoo.reservas.ServicioPedido;
 import proyectofinalpoo.servicios.PaquetePromocional;
 
 public class Comprobante {
+
     private static final float TASA_IGV = 0.18f;
 
     private int numero;
@@ -22,54 +23,71 @@ public class Comprobante {
     private float total;
     private float adelanto;
     private float saldo;
+
     private String[] conceptos;
     private float[] montosConceptos;
     private int conceptosNro;
 
-    public Comprobante(int numero, Reserva reserva, TipoComprobante tipo, String ruc, String razonSocial) {
-        this.numero = numero;
+    public Comprobante(Reserva reserva, TipoComprobante tipo, String ruc, String razonSocial) {
         this.reserva = reserva;
         this.tipo = tipo;
         this.ruc = ruc;
         this.razonSocial = razonSocial;
+
         ServicioPedido[] pedidos = reserva.getServicios();
         PaquetePromocional[] listaPaquetes = reserva.getPaquetes();
-        conceptos = new String[pedidos.length + listaPaquetes.length + 3];
+        // Líneas fijas: alquiler, descuento, incidencias, subtotal, IGV,
+        // total, adelanto y saldo pendiente.
+        conceptos = new String[pedidos.length + listaPaquetes.length + 8];
         montosConceptos = new float[conceptos.length];
+
         calcular();
     }
 
     private void calcular() {
+        // Alquiler de canchas
         for (int i = 0; i < reserva.getDuracionHoras(); i++) {
             alquiler += reserva.getCancha().getTarifa(reserva.getHoraInicio().plusHours(i));
         }
         agregarConcepto("Alquiler de cancha (" + reserva.getDuracionHoras() + " horas)", alquiler);
+
+        // Descuento
         descuento = alquiler * reserva.getTitular().getDescuento();
-        if (descuento > 0) {
-            agregarConcepto("Descuento", -descuento);
-        }
+        agregarConcepto("Descuento", -descuento);
+
+        // Servicios
         ServicioPedido[] pedidos = reserva.getServicios();
-        for (int i = 0; i < pedidos.length; i++) {
-            float monto = pedidos[i].getServicio().getPrecioUnitario() * pedidos[i].getCantidad();
+        for (ServicioPedido pedido : pedidos) {
+            float monto = pedido.getServicio().getPrecioUnitario() * pedido.getCantidad();
             servicios += monto;
-            agregarConcepto("Servicio: " + pedidos[i].getServicio().getNombre()
-                    + " x " + pedidos[i].getCantidad(), monto);
+            agregarConcepto("Servicio: " + pedido.getServicio().getNombre() + " x " + pedido.getCantidad(), monto);
         }
+
+        // Paquetes
         PaquetePromocional[] listaPaquetes = reserva.getPaquetes();
-        for (int i = 0; i < listaPaquetes.length; i++) {
-            paquetes += listaPaquetes[i].getPrecioPromocional();
-            agregarConcepto("Paquete: " + listaPaquetes[i].getNombre(),
-                    listaPaquetes[i].getPrecioPromocional());
+        for (PaquetePromocional listaPaquete : listaPaquetes) {
+            paquetes += listaPaquete.getPrecioPromocional();
+            agregarConcepto("Paquete: " + listaPaquete.getNombre(), listaPaquete.getPrecioPromocional());
         }
+
+        // Incidencias
         cargosIncidencias = reserva.getCargosIncidencias();
-        if (cargosIncidencias > 0) {
-            agregarConcepto("Cargos por incidencias", cargosIncidencias);
-        }
+        agregarConcepto("Cargos por incidencias", cargosIncidencias);
+
         subtotal = alquiler - descuento + servicios + paquetes + cargosIncidencias;
+        agregarConcepto("Subtotal", subtotal);
+
         igv = subtotal * TASA_IGV;
+        agregarConcepto("IGV (18%)", igv);
+
         total = subtotal + igv;
+        agregarConcepto("Total", total);
+
         adelanto = reserva.getAdelanto();
+        agregarConcepto("Adelanto", -adelanto);
+
         saldo = total - adelanto;
+        agregarConcepto("Saldo pendiente", saldo);
     }
 
     private void agregarConcepto(String concepto, float monto) {
@@ -96,6 +114,10 @@ public class Comprobante {
 
     public int getNumero() {
         return numero;
+    }
+    
+    public void setNumero(int numero) {
+        this.numero = numero;
     }
 
     public Reserva getReserva() {

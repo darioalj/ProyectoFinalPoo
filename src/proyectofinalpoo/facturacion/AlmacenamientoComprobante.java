@@ -1,13 +1,11 @@
 package proyectofinalpoo.facturacion;
 
 public class AlmacenamientoComprobante {
-    private static final int CAPACIDAD = 100;
-
     private Comprobante[] comprobantes;
     private int cantidad;
 
     public AlmacenamientoComprobante() {
-        comprobantes = new Comprobante[CAPACIDAD];
+        comprobantes = new Comprobante[100];
         cantidad = 0;
     }
 
@@ -33,9 +31,5 @@ public class AlmacenamientoComprobante {
             resultado[i] = comprobantes[i];
         }
         return resultado;
-    }
-
-    public int siguienteNumero() {
-        return cantidad + 1;
     }
 }

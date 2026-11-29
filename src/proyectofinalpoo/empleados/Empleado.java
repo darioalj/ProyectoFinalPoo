@@ -69,6 +69,10 @@ public class Empleado {
     public void setContraseña(String contraseña) {
         this.contraseña = contraseña;
     }
+    
+    public String getContraseña() {
+        return contraseña;
+    }
 
     public RolEmpleado getRol() {
         return rol;
@@ -76,5 +80,10 @@ public class Empleado {
 
     public void setRol(RolEmpleado rol) {
         this.rol = rol;
+    }
+
+    @Override
+    public String toString() {
+        return nombres + " " + apellidos;
     }
 }

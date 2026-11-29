@@ -3,14 +3,12 @@ package proyectofinalpoo.reservas;
 import proyectofinalpoo.IAlmacenamiento;
 
 public class AlmacenamientoReserva implements IAlmacenamiento<Reserva> {
-    private static final int CAPACIDAD = 100;
-
-    private Reserva[] reservas;
+    private final Reserva[] reservas;
     private int cantidad;
     private int siguienteNumero = 1;
 
     public AlmacenamientoReserva() {
-        reservas = new Reserva[CAPACIDAD];
+        reservas = new Reserva[100];
         cantidad = 0;
     }
 

@@ -1,7 +1,6 @@
 package proyectofinalpoo.reportes;
 
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import proyectofinalpoo.empleados.Empleado;
 import proyectofinalpoo.facturacion.AlmacenamientoComprobante;
 import proyectofinalpoo.facturacion.Comprobante;
@@ -28,7 +27,15 @@ public class GestionReportes {
             return 0;
         }
         int horasReservadas = horasReservadas(codigoCancha, desde, hasta);
-        long dias = ChronoUnit.DAYS.between(desde, hasta) + 1;
+        
+        int dias = 0;
+        LocalDate fecha = desde;
+
+        while (!fecha.isAfter(hasta)) {
+            dias++;
+            fecha = fecha.plusDays(1);
+        }
+        
         return horasReservadas * 100.0f / (dias * 15);
     }
 
@@ -75,6 +82,10 @@ public class GestionReportes {
         return resultado;
     }
 
+    public int cantidadReservasFinalizadas(Jugador jugador) {
+        return jugador == null ? 0 : contarFinalizadas(jugador);
+    }
+
     public float[] ingresos(LocalDate desde, LocalDate hasta) {
         float[] resultado = new float[3];
         if (desde == null || hasta == null || hasta.isBefore(desde)) {
@@ -96,8 +107,9 @@ public class GestionReportes {
         Reserva[] lista = reservas.find();
         int cantidad = 0;
         for (int i = 0; i < lista.length; i++) {
-            if (lista[i].getTitular().getDni() == jugador.getDni()
-                    && lista[i].getEstado() == EstadoReserva.FINALIZADA) cantidad++;
+            if (lista[i].getTitular().getDni() == jugador.getDni() && lista[i].getEstado() == EstadoReserva.FINALIZADA) {
+                cantidad++;
+            }
         }
         return cantidad;
     }

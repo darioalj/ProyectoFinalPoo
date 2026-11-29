@@ -5,89 +5,110 @@
 package proyectofinalpoo.empleados;
 
 import proyectofinalpoo.IGestion;
+import proyectofinalpoo.Respuesta;
 
 /**
  *
  * @author N04520
  */
 public class GestionEmpleado implements IGestion<Empleado> {
+
     private final AlmacenamientoEmpleado alm;
-    
+
     public GestionEmpleado(AlmacenamientoEmpleado alm) {
         this.alm = alm;
     }
+
+    @Override
+    public Empleado[] buscar() {
+        return alm.find();
+    }
     
     @Override
-    public void registrar(Empleado empleado) {
+    public Empleado buscar(int dni) {
+        return alm.findOne(dni);
+    }
+
+    @Override
+    public Respuesta registrar(Empleado empleado) {
         if (!datosObligatorios(empleado)) {
-            System.out.println("Complete los datos obligatorios del empleado");
-            return;
+            return new Respuesta(false, "Complete los datos obligatorios del empleado");
         }
+
         Empleado dniEmpleado = alm.findOne(empleado.getDni());
         Empleado usuarioEmpleado = alm.findOneByUsuario(empleado.getUsuario());
-        
+
         if (dniEmpleado != null) {
-            System.out.println("Ya existe un usuario con el dni ingresado");
-            return;
-        } else if (usuarioEmpleado != null) {
-            System.out.println("Ya existe un usuario con el nombre de usuario ingresado");
-            return;
+            return new Respuesta(false, "Ya existe un usuario con el DNI ingresado");
         }
-        
+
+        if (usuarioEmpleado != null) {
+            return new Respuesta(false, "Ya existe un usuario con el nombre de usuario ingresado");
+        }
+
         alm.create(empleado);
+        return new Respuesta(true, "Empleado registrado correctamente");
     }
-    
+
     @Override
-    public void modificar(int dni, Empleado empleado) {
+    public Respuesta modificar(int dni, Empleado empleado) {
         if (empleado == null || alm.findOne(dni) == null) {
-            System.out.println("No existe un empleado o los datos son incorrectos");
-            return;
+            return new Respuesta(false, "No existe un empleado o los datos son incorrectos");
         }
+
         if (!datosObligatorios(empleado)) {
-            System.out.println("Complete los datos obligatorios del empleado");
-            return;
+            return new Respuesta(false, "Complete los datos obligatorios del empleado");
         }
+
         Empleado empleadoConDni = alm.findOne(empleado.getDni());
+
         if (empleadoConDni != null && empleadoConDni.getDni() != dni) {
-            System.out.println("Ya existe un empleado con el DNI ingresado");
-            return;
+            return new Respuesta(false, "Ya existe un empleado con el DNI ingresado");
         }
+
         Empleado usuarioEmpleado = alm.findOneByUsuario(empleado.getUsuario());
+
         if (usuarioEmpleado != null && usuarioEmpleado.getDni() != dni) {
-            System.out.println("Ya existe un usuario con el nombre de usuario ingresado");
-            return;
+            return new Respuesta(false, "Ya existe un usuario con el nombre de usuario ingresado");
         }
-        
+
         alm.update(dni, empleado);
+        return new Respuesta(true, "Empleado modificado correctamente");
     }
-    
+
     @Override
-    public void eliminar(int dni) {
+    public Respuesta eliminar(int dni) {
         Empleado dniEmpleado = alm.findOne(dni);
+
         if (dniEmpleado == null) {
-            System.out.println("No existe un usuario con el dni ingresado");
-            return;
+            return new Respuesta(false, "No existe un usuario con el DNI ingresado");
         }
-        
+
         alm.delete(dni);
+        return new Respuesta(true, "Empleado eliminado correctamente");
     }
 
     private boolean datosObligatorios(Empleado empleado) {
         if (empleado == null || empleado.getDni() <= 0) {
             return false;
         }
+
         if (empleado.getNombres() == null || empleado.getNombres().trim().isEmpty()) {
             return false;
         }
+
         if (empleado.getApellidos() == null || empleado.getApellidos().trim().isEmpty()) {
             return false;
         }
+
         if (empleado.getUsuario() == null || empleado.getUsuario().trim().isEmpty()) {
             return false;
         }
+
         if (!empleado.tieneContrasena()) {
             return false;
         }
+
         return empleado.getRol() != null;
     }
 }

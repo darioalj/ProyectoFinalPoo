@@ -1,52 +1,88 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
 package proyectofinalpoo.jugadores;
 
 import proyectofinalpoo.IGestion;
+import proyectofinalpoo.Respuesta;
 
+/**
+ *
+ * @author N04520
+ */
 public class GestionJugador implements IGestion<Jugador> {
-    private final AlmacenamientoJugador almacenamiento;
+    private final AlmacenamientoJugador alm;
 
     public GestionJugador(AlmacenamientoJugador almacenamiento) {
-        this.almacenamiento = almacenamiento;
+        this.alm = almacenamiento;
     }
 
     @Override
-    public void registrar(Jugador jugador) {
-        if (jugador == null || jugador.getDni() <= 0 || jugador.getTelefono() <= 0
-                || jugador.getNombres() == null || jugador.getNombres().trim().isEmpty()
-                || jugador.getApellidos() == null || jugador.getApellidos().trim().isEmpty()
-                || jugador.getCorreo() == null || jugador.getCorreo().trim().isEmpty()) {
-            System.out.println("Complete los datos obligatorios del jugador");
-            return;
+    public Respuesta registrar(Jugador jugador) {
+        if (!datosObligatorios(jugador)) {
+            return new Respuesta(false, "Complete los datos obligatorios del jugador");
         }
-        if (almacenamiento.findOne(jugador.getDni()) != null) {
-            System.out.println("Ya existe un jugador con el DNI ingresado");
-            return;
+
+        if (alm.findOne(jugador.getDni()) != null) {
+            return new Respuesta(false, "Ya existe un jugador con el DNI ingresado");
         }
-        almacenamiento.create(jugador);
+
+        alm.create(jugador);
+        return new Respuesta(true, "Jugador registrado correctamente");
     }
 
     @Override
-    public void modificar(int dni, Jugador jugador) {
-        if (almacenamiento.findOne(dni) == null) {
-            System.out.println("No existe un jugador con el DNI ingresado");
-            return;
+    public Respuesta modificar(int dni, Jugador jugador) {
+        if (alm.findOne(dni) == null) {
+            return new Respuesta(false, "No existe un jugador con el DNI ingresado");
         }
-        if (jugador == null || jugador.getDni() <= 0 || jugador.getTelefono() <= 0
-                || jugador.getNombres() == null || jugador.getNombres().trim().isEmpty()
-                || jugador.getApellidos() == null || jugador.getApellidos().trim().isEmpty()
-                || jugador.getCorreo() == null || jugador.getCorreo().trim().isEmpty()) {
-            System.out.println("Complete los datos obligatorios del jugador");
-            return;
+
+        if (!datosObligatorios(jugador)) {
+            return new Respuesta(false, "Complete los datos obligatorios del jugador");
         }
-        almacenamiento.update(dni, jugador);
+
+        alm.update(dni, jugador);
+        return new Respuesta(true, "Jugador modificado correctamente");
     }
 
     @Override
-    public void eliminar(int dni) {
-        if (almacenamiento.findOne(dni) == null) {
-            System.out.println("No existe un jugador con el DNI ingresado");
-            return;
+    public Respuesta eliminar(int dni) {
+        if (alm.findOne(dni) == null) {
+            return new Respuesta(false, "No existe un jugador con el DNI ingresado");
         }
-        almacenamiento.delete(dni);
+
+        alm.delete(dni);
+        return new Respuesta(true, "Jugador eliminado correctamente");
+    }
+
+    private boolean datosObligatorios(Jugador jugador) {
+        if (jugador == null || jugador.getDni() <= 0 || jugador.getTelefono() <= 0) {
+            return false;
+        }
+
+        if (jugador.getNombres() == null || jugador.getNombres().trim().isEmpty()) {
+            return false;
+        }
+
+        if (jugador.getApellidos() == null || jugador.getApellidos().trim().isEmpty()) {
+            return false;
+        }
+
+        if (jugador.getCorreo() == null || jugador.getCorreo().trim().isEmpty()) {
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    public Jugador[] buscar() {
+        return alm.find();
+    }
+
+    @Override
+    public Jugador buscar(int dni) {
+        return alm.findOne(dni);
     }
 }

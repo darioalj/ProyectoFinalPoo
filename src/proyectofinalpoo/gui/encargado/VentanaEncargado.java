@@ -334,7 +334,7 @@ public class VentanaEncargado extends javax.swing.JFrame {
 
         boolean mantenimiento = canchaSeleccionada.getEstado()
                 == proyectofinalpoo.canchas.EstadoCancha.EN_MANTENIMIENTO;
-        for (int hora = 7; hora < 23; hora++) {
+        for (int hora = 8; hora < 23; hora++) {
             LocalTime inicio = LocalTime.of(hora, 0);
             LocalTime fin = inicio.plusHours(1);
             Reserva reserva = buscarReservaEnHorario(canchaSeleccionada, fecha, inicio, fin);

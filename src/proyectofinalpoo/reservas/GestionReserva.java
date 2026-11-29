@@ -9,7 +9,7 @@ import proyectofinalpoo.empleados.Empleado;
 import proyectofinalpoo.facturacion.AlmacenamientoComprobante;
 import proyectofinalpoo.facturacion.Comprobante;
 import proyectofinalpoo.facturacion.GestionFacturacion;
-import proyectofinalpoo.facturacion.TipoComprobante;
+import proyectofinalpoo.facturacion.ComprobanteBoleta;
 import proyectofinalpoo.canchas.AlmacenamientoCancha;
 import proyectofinalpoo.canchas.Cancha;
 import proyectofinalpoo.canchas.EstadoCancha;
@@ -63,7 +63,7 @@ public class GestionReserva implements IGestion<Reserva> {
         }
 
         if (!horarioValido(reserva)) {
-            return new Respuesta(false, "La reserva debe estar dentro del horario de atención de 07:00 a 23:00");
+            return new Respuesta(false, "La reserva debe estar dentro del horario de atención de 08:00 a 23:00");
         }
 
         // Verificar que la reserva no se cruce con otra
@@ -114,7 +114,7 @@ public class GestionReserva implements IGestion<Reserva> {
         LocalTime inicio = reserva.getHoraInicio();
         int finEnSegundos = inicio.toSecondOfDay() + reserva.getDuracionHoras() * 60 * 60;
 
-        return !inicio.isBefore(LocalTime.of(7, 0))
+        return !inicio.isBefore(LocalTime.of(8, 0))
                 && finEnSegundos <= LocalTime.of(23, 0).toSecondOfDay();
     }
 
@@ -204,17 +204,25 @@ public class GestionReserva implements IGestion<Reserva> {
     }
 
     public Respuesta finalizar(int numero) {
-        return finalizar(numero, TipoComprobante.BOLETA, null, null);
+        Reserva reserva = reservas.findOne(numero);
+        if (reserva == null) {
+            return new Respuesta(false, "La reserva no existe o no está en juego");
+        }
+        return finalizar(numero, new ComprobanteBoleta(reserva));
     }
 
-    public Respuesta finalizar(int numero, TipoComprobante tipo, String ruc, String razonSocial) {
+    public Respuesta finalizar(int numero, Comprobante comprobante) {
         Reserva reserva = reservas.findOne(numero);
 
         if (reserva == null || reserva.getEstado() != EstadoReserva.EN_JUEGO) {
             return new Respuesta(false, "La reserva no existe o no está en juego");
         }
 
-        Respuesta validacionComprobante = facturacion.validarDatos(tipo, ruc, razonSocial);
+        if (comprobante == null || comprobante.getReserva() != reserva) {
+            return new Respuesta(false, "El comprobante debe corresponder a la reserva");
+        }
+
+        Respuesta validacionComprobante = facturacion.validarDatos(comprobante);
         if (!validacionComprobante.isExitoso()) {
             return validacionComprobante;
         }
@@ -238,7 +246,7 @@ public class GestionReserva implements IGestion<Reserva> {
             reserva.actualizarTitular(titularActualizado);
         }
 
-        Respuesta res = facturacion.emitir(reserva, tipo, ruc, razonSocial);
+        Respuesta res = facturacion.emitir(reserva, comprobante);
         
         if (!res.isExitoso()) {
             return res;

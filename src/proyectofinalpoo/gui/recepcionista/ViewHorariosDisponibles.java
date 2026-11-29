@@ -61,7 +61,7 @@ public class ViewHorariosDisponibles extends javax.swing.JFrame {
             return;
         }
 
-        for (int hora = 7; hora < 23; hora++) {
+        for (int hora = 8; hora < 23; hora++) {
             LocalTime inicio = LocalTime.of(hora, 0);
             LocalTime fin = inicio.plusHours(1);
             String estado = estadoHorario(cancha, inicio, fin);

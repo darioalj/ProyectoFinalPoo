@@ -11,10 +11,10 @@ package proyectofinalpoo;
  * @param <T>
  */
 public interface IAlmacenamiento<T> {
-    void create(T data);
-    T findOne(int id);
-    T[] find();
-    void update(int id, T data);
-    void delete(int id);
+    public void create(T data);
+    public T findOne(int id);
+    public T[] find();
+    public void update(int id, T data);
+    public void delete(int id);
 }
     

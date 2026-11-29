@@ -18,7 +18,7 @@ public class PaquetePromocional {
         return codigo;
     }
     
-    public void setCodigo(int codigo) {
+    protected void setCodigo(int codigo) {
         this.codigo = codigo;
     }
 

@@ -134,7 +134,6 @@ public class FormModificarServicio extends javax.swing.JFrame {
                 stock
         );
 
-        servicio.setCodigo(original.getCodigo());
 
         Respuesta res = gestion.modificar(original.getCodigo(), servicio);
 

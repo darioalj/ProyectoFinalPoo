@@ -4,15 +4,12 @@ import proyectofinalpoo.reservas.Reserva;
 import proyectofinalpoo.reservas.ServicioPedido;
 import proyectofinalpoo.servicios.PaquetePromocional;
 
-public class Comprobante {
+public abstract class Comprobante {
 
     private static final float TASA_IGV = 0.18f;
 
     private int numero;
     private Reserva reserva;
-    private TipoComprobante tipo;
-    private String ruc;
-    private String razonSocial;
     private float alquiler;
     private float descuento;
     private float servicios;
@@ -28,23 +25,18 @@ public class Comprobante {
     private float[] montosConceptos;
     private int conceptosNro;
 
-    public Comprobante(Reserva reserva, TipoComprobante tipo, String ruc, String razonSocial) {
+    protected Comprobante(Reserva reserva) {
         this.reserva = reserva;
-        this.tipo = tipo;
-        this.ruc = ruc;
-        this.razonSocial = razonSocial;
 
         ServicioPedido[] pedidos = reserva.getServicios();
         PaquetePromocional[] listaPaquetes = reserva.getPaquetes();
-        // Líneas fijas: alquiler, descuento, incidencias, subtotal, IGV,
-        // total, adelanto y saldo pendiente.
+
         conceptos = new String[pedidos.length + listaPaquetes.length + 8];
         montosConceptos = new float[conceptos.length];
 
-        calcular();
     }
 
-    private void calcular() {
+    protected void calcular() {
         // Alquiler de canchas
         for (int i = 0; i < reserva.getDuracionHoras(); i++) {
             alquiler += reserva.getCancha().getTarifa(reserva.getHoraInicio().plusHours(i));
@@ -116,24 +108,12 @@ public class Comprobante {
         return numero;
     }
     
-    public void setNumero(int numero) {
+    protected void setNumero(int numero) {
         this.numero = numero;
     }
 
     public Reserva getReserva() {
         return reserva;
-    }
-
-    public TipoComprobante getTipo() {
-        return tipo;
-    }
-
-    public String getRuc() {
-        return ruc;
-    }
-
-    public String getRazonSocial() {
-        return razonSocial;
     }
 
     public float getAlquiler() {

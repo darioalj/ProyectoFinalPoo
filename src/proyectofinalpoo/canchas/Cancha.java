@@ -30,7 +30,7 @@ public abstract class Cancha {
         return cod;
     }
 
-    public void setCod(int cod) {
+    protected void setCod(int cod) {
         this.cod = cod;
     }
 

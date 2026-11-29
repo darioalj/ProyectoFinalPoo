@@ -29,10 +29,6 @@ public class Empleado {
         return dni;
     }
 
-    public void setDni(int dni) {
-        this.dni = dni;
-    }
-
     public String getNombres() {
         return nombres;
     }
@@ -66,12 +62,10 @@ public class Empleado {
         return contraseña != null && !contraseña.trim().isEmpty();
     }
 
-    public void setContraseña(String contraseña) {
-        this.contraseña = contraseña;
-    }
-    
-    public String getContraseña() {
-        return contraseña;
+    protected void conservarContraseña(Empleado empleadoOriginal) {
+        if (!tieneContrasena() && empleadoOriginal != null) {
+            this.contraseña = empleadoOriginal.contraseña;
+        }
     }
 
     public RolEmpleado getRol() {

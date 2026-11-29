@@ -168,13 +168,9 @@ public class FormModificarEmpleado extends javax.swing.JFrame {
                 nombres,
                 apellidos,
                 usuario,
-                original.getContraseña(),
+                password,
                 rol
         );
-
-        if (!password.isEmpty()) {
-            empleado.setContraseña(password);
-        }
 
         Respuesta res = gestion.modificar(original.getDni(), empleado);
 

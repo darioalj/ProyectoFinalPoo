@@ -9,8 +9,8 @@ package proyectofinalpoo;
  * @author dario
  */
 public class Respuesta {
-    private boolean exitoso;
-    private String message;
+    private final boolean exitoso;
+    private final String message;
 
     public Respuesta(boolean exitoso, String message) {
         this.exitoso = exitoso;
@@ -21,15 +21,8 @@ public class Respuesta {
         return exitoso;
     }
 
-    public void setExitoso(boolean exitoso) {
-        this.exitoso = exitoso;
-    }
-
     public String getMessage() {
         return message;
     }
 
-    public void setMessage(String message) {
-        this.message = message;
-    }
 }

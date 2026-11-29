@@ -52,9 +52,12 @@ public class GestionEmpleado implements IGestion<Empleado> {
 
     @Override
     public Respuesta modificar(int dni, Empleado empleado) {
-        if (empleado == null || alm.findOne(dni) == null) {
+        Empleado empleadoOriginal = alm.findOne(dni);
+        if (empleado == null || empleadoOriginal == null) {
             return new Respuesta(false, "No existe un empleado o los datos son incorrectos");
         }
+
+        empleado.conservarContraseña(empleadoOriginal);
 
         if (!datosObligatorios(empleado)) {
             return new Respuesta(false, "Complete los datos obligatorios del empleado");

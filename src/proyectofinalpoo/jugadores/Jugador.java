@@ -31,10 +31,6 @@ public abstract class Jugador {
         return dni;
     }
 
-    public void setDni(int dni) {
-        this.dni = dni;
-    }
-
     public String getNombres() {
         return nombres;
     }
@@ -71,7 +67,7 @@ public abstract class Jugador {
         return reservasFinalizadas;
     }
 
-    void setReservasFinalizadas(int reservasFinalizadas) {
+    protected void setReservasFinalizadas(int reservasFinalizadas) {
         this.reservasFinalizadas = reservasFinalizadas;
     }
 

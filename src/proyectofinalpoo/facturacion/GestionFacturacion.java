@@ -13,21 +13,25 @@ public class GestionFacturacion {
         this.alm = almacenamiento;
     }
 
-    public Respuesta emitir(Reserva reserva, TipoComprobante tipo, String ruc, String razonSocial) {
+    public Respuesta emitir(Reserva reserva, Comprobante comprobante) {
         if (reserva == null) {
             return new Respuesta(false, "La reserva es obligatoria");
+        }
+
+        if (comprobante == null || comprobante.getReserva() != reserva) {
+            return new Respuesta(false, "El comprobante debe corresponder a la reserva");
         }
 
         if (reserva.getEstado() != EstadoReserva.FINALIZADA) {
             return new Respuesta(false, "Solo se puede facturar una reserva finalizada");
         }
 
-        Respuesta validacion = validarDatos(tipo, ruc, razonSocial);
+        Respuesta validacion = validarDatos(comprobante);
         if (!validacion.isExitoso()) {
             return validacion;
         }
 
-        Comprobante comprobante = new Comprobante(reserva, tipo, ruc, razonSocial);
+        comprobante.calcular();
         comprobante.setNumero(nro);
         nro++;
 
@@ -45,12 +49,20 @@ public class GestionFacturacion {
         return null;
     }
 
-    public Respuesta validarDatos(TipoComprobante tipo, String ruc, String razonSocial) {
-        if (tipo == null) {
+    public Respuesta validarDatos(Comprobante comprobante) {
+        if (comprobante == null) {
             return new Respuesta(false, "Seleccione un tipo de comprobante");
         }
 
-        if (tipo == TipoComprobante.FACTURA) {
+        if (!(comprobante instanceof ComprobanteFactura)
+                && !(comprobante instanceof ComprobanteBoleta)) {
+            return new Respuesta(false, "Seleccione un tipo de comprobante válido");
+        }
+
+        if (comprobante instanceof ComprobanteFactura) {
+            ComprobanteFactura factura = (ComprobanteFactura) comprobante;
+            String ruc = factura.getRuc();
+            String razonSocial = factura.getRazonSocial();
             if (ruc == null || ruc.trim().isEmpty()
                     || razonSocial == null || razonSocial.trim().isEmpty()) {
                 return new Respuesta(false, "La factura requiere RUC y razón social");

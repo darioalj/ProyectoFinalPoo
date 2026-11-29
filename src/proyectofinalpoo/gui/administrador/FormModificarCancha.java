@@ -182,7 +182,6 @@ public class FormModificarCancha extends javax.swing.JFrame {
             cancha = new CanchaFutbol11(nombre, capacidad, tarifa);
         }
 
-        cancha.setCod(original.getCod());
         cancha.setEstado(estado);
 
         Respuesta res = gestion.modificar(original.getCod(), cancha);

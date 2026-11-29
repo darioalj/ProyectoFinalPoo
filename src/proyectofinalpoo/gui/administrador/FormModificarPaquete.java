@@ -145,7 +145,6 @@ public class FormModificarPaquete extends javax.swing.JFrame {
         }
 
         PaquetePromocional paquete = new PaquetePromocional(nombre, precio);
-        paquete.setCodigo(original.getCodigo());
 
         List<ServicioAdicional> seleccionados = serviciosList.getSelectedValuesList();
 

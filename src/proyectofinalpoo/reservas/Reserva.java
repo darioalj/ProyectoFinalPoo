@@ -68,7 +68,7 @@ public class Reserva {
         return numero;
     }
 
-    void setNumero(int numero) {
+    protected void setNumero(int numero) {
         this.numero = numero;
     }
 

@@ -10,7 +10,8 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import proyectofinalpoo.Respuesta;
 import proyectofinalpoo.facturacion.Comprobante;
-import proyectofinalpoo.facturacion.TipoComprobante;
+import proyectofinalpoo.facturacion.ComprobanteBoleta;
+import proyectofinalpoo.facturacion.ComprobanteFactura;
 import proyectofinalpoo.reservas.GestionReserva;
 import proyectofinalpoo.reservas.Reserva;
 
@@ -34,9 +35,8 @@ public class FormFacturacion extends javax.swing.JFrame {
         this.gestionReserva = gestionReserva;
         this.reserva = reserva;
 
-        for (TipoComprobante tipo : TipoComprobante.values()) {
-            tipoCombo.addItem(tipo);
-        }
+        tipoCombo.addItem("Boleta");
+        tipoCombo.addItem("Factura");
 
         tipoCombo.addActionListener(new ActionListener() {
             @Override
@@ -141,7 +141,7 @@ public class FormFacturacion extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void emitirButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_emitirButtonActionPerformed
-        TipoComprobante tipo = (TipoComprobante) tipoCombo.getSelectedItem();
+        String tipo = (String) tipoCombo.getSelectedItem();
         if (tipo == null) {
             JOptionPane.showMessageDialog(this, "Seleccione un tipo de comprobante", "Error", JOptionPane.ERROR_MESSAGE);
             return;
@@ -162,7 +162,7 @@ public class FormFacturacion extends javax.swing.JFrame {
 
         String ruc = null;
         String razonSocial = null;
-        if (tipo == TipoComprobante.FACTURA) {
+        if ("Factura".equals(tipo)) {
             ruc = rucField.getText().trim();
             razonSocial = razonField.getText().trim();
 
@@ -186,7 +186,13 @@ public class FormFacturacion extends javax.swing.JFrame {
         }
 
         reserva.agregarCargoIncidencia(cargoIncidencia);
-        Respuesta respuesta = gestionReserva.finalizar(reserva.getNumero(), tipo, ruc, razonSocial);
+        Comprobante comprobanteSeleccionado;
+        if ("Factura".equals(tipo)) {
+            comprobanteSeleccionado = new ComprobanteFactura(reserva, ruc, razonSocial);
+        } else {
+            comprobanteSeleccionado = new ComprobanteBoleta(reserva);
+        }
+        Respuesta respuesta = gestionReserva.finalizar(reserva.getNumero(), comprobanteSeleccionado);
         if (!respuesta.isExitoso()) {
             JOptionPane.showMessageDialog(this, respuesta.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             return;
@@ -204,7 +210,7 @@ public class FormFacturacion extends javax.swing.JFrame {
     }//GEN-LAST:event_emitirButtonActionPerformed
 
     private void actualizarCamposFactura() {
-        boolean requiereDatosFactura = tipoCombo.getSelectedItem() == TipoComprobante.FACTURA;
+        boolean requiereDatosFactura = "Factura".equals(tipoCombo.getSelectedItem());
         rucField.setVisible(requiereDatosFactura);
         razonField.setVisible(requiereDatosFactura);
         jLabel2.setVisible(requiereDatosFactura);
@@ -220,6 +226,6 @@ public class FormFacturacion extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel4;
     private javax.swing.JTextField razonField;
     private javax.swing.JTextField rucField;
-    private javax.swing.JComboBox<TipoComprobante> tipoCombo;
+    private javax.swing.JComboBox<String> tipoCombo;
     // End of variables declaration//GEN-END:variables
 }

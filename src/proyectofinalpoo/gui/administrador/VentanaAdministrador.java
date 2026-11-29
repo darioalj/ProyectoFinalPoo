@@ -554,21 +554,16 @@ public class VentanaAdministrador extends javax.swing.JFrame {
         jLabel6.setText("Fin:");
 
         reporteIngresosButon.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null},
-                {null, null, null},
-                {null, null, null},
-                {null, null, null}
-            },
+            new Object [][] {},
             new String [] {
-                "Alquiler de canchas", "Servicios adicionales", "Paquetes promocionales"
+                "Concepto", "Monto"
             }
         ) {
             Class[] types = new Class [] {
-                java.lang.Float.class, java.lang.Float.class, java.lang.Float.class
+                java.lang.String.class, java.lang.Float.class
             };
             boolean[] canEdit = new boolean [] {
-                false, false, false
+                false, false
             };
 
             public Class getColumnClass(int columnIndex) {
@@ -584,7 +579,6 @@ public class VentanaAdministrador extends javax.swing.JFrame {
         if (reporteIngresosButon.getColumnModel().getColumnCount() > 0) {
             reporteIngresosButon.getColumnModel().getColumn(0).setResizable(false);
             reporteIngresosButon.getColumnModel().getColumn(1).setResizable(false);
-            reporteIngresosButon.getColumnModel().getColumn(2).setResizable(false);
         }
 
         reporteJugadorTable.setModel(new javax.swing.table.DefaultTableModel(
@@ -1158,17 +1152,10 @@ public class VentanaAdministrador extends javax.swing.JFrame {
 
         float[] ingresos = gestionReportes.ingresos(rango[0], rango[1]);
 
-        model.addRow(new Object[]{
-            ingresos[0],
-            ingresos[1],
-            ingresos[2]
-        });
-
-        model.addRow(new Object[]{
-            "",
-            "TOTAL",
-            ingresos[0] + ingresos[1] + ingresos[2]
-        });
+        model.addRow(new Object[]{"Alquiler de canchas", ingresos[0]});
+        model.addRow(new Object[]{"Servicios adicionales", ingresos[1]});
+        model.addRow(new Object[]{"Paquetes promocionales", ingresos[2]});
+        model.addRow(new Object[]{"TOTAL", ingresos[0] + ingresos[1] + ingresos[2]});
     }
 
     private void generarReporteProductividad() {

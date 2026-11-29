@@ -10,9 +10,9 @@ package proyectofinalpoo;
  * @param <T>
  */
 public interface IGestion<T> {
-    T[] buscar();
-    T buscar(int id);
-    Respuesta registrar(T data);
-    Respuesta modificar(int id, T data);
-    Respuesta eliminar(int id);
+    public T[] buscar();
+    public T buscar(int id);
+    public Respuesta registrar(T data);
+    public Respuesta modificar(int id, T data);
+    public Respuesta eliminar(int id);
 }

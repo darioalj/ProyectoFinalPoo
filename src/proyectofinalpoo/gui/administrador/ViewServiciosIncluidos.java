@@ -14,16 +14,17 @@ import proyectofinalpoo.servicios.ServicioAdicional;
  * @author dario
  */
 public class ViewServiciosIncluidos extends javax.swing.JFrame {
-    
+
     /**
      * Creates new form ViewServiciosIncluidos
+     *
      * @param paquete
      */
     public ViewServiciosIncluidos(PaquetePromocional paquete) {
         initComponents();
-        
+
         label.setText("Servicios incluidos del paquete: " + paquete.getNombre());
-        
+
         ServicioAdicional[] servicios = paquete.getServicios();
         DefaultTableModel model = (DefaultTableModel) serviciosTable.getModel();
         model.setRowCount(0);
@@ -33,11 +34,11 @@ public class ViewServiciosIncluidos extends javax.swing.JFrame {
                 servicio.getCodigo(),
                 servicio.getNombre(),
                 servicio.getPrecioUnitario(),
-                servicio.getStockDisponible(),
-            });
+                servicio.getStockDisponible(),});
         }
-        
+
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -88,7 +89,12 @@ public class ViewServiciosIncluidos extends javax.swing.JFrame {
         label.setText("Servicios Incluidos en");
 
         salirButton.setText("Salir");
-        salirButton.addActionListener(this::salirButtonActionPerformed);
+        salirButton.addActionListener(new java.awt.event.ActionListener() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                salirButtonActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);

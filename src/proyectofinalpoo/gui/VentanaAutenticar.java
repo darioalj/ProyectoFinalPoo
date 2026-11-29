@@ -19,13 +19,14 @@ import proyectofinalpoo.empleados.RolEmpleado;
 public class VentanaAutenticar extends javax.swing.JFrame {
 
     private final GestionAcceso gestionAcceso;
-    
+
     private final VentanaAdministrador ventanaAdministrador;
     private final VentanaRecepcionista ventanaRecepcionista;
     private final VentanaEncargado ventanaEncargado;
-    
+
     /**
      * Creates new form VentanaAutenticar
+     *
      * @param gestionAcceso
      * @param ventanaAdministrador
      * @param ventanaRecepcionista
@@ -38,10 +39,12 @@ public class VentanaAutenticar extends javax.swing.JFrame {
         this.ventanaAdministrador = ventanaAdministrador;
         this.ventanaRecepcionista = ventanaRecepcionista;
         this.ventanaEncargado = ventanaEncargado;
-        
+
         ventanaAdministrador.setVentanaAutenticar(this);
         ventanaRecepcionista.setVentanaAutenticar(this);
         ventanaEncargado.setVentanaAutenticar(this);
+
+        setLocationRelativeTo(null);
     }
 
     public void mostrarInicioSesion() {
@@ -124,13 +127,13 @@ public class VentanaAutenticar extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void usuarioFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_usuarioFieldActionPerformed
-        
+
     }//GEN-LAST:event_usuarioFieldActionPerformed
 
     private void ingresarButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ingresarButtonActionPerformed
         String usuario = usuarioField.getText();
         String password = new String(passwordField.getPassword());
-        
+
         if (usuario.isEmpty()) {
             JOptionPane.showMessageDialog(this, "El usuario es requerido");
             return;
@@ -138,14 +141,14 @@ public class VentanaAutenticar extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "La contraseña es requerida");
             return;
         }
-        
+
         Empleado autenticado = gestionAcceso.autenticar(usuario, password);
-        
+
         if (autenticado == null) {
             JOptionPane.showMessageDialog(this, "El usuario o contraseña son incorrectos");
             return;
         }
-        
+
         if (autenticado.getRol() == RolEmpleado.ADMINISTRADOR) {
             ventanaAdministrador.setVisible(true);
         } else if (autenticado.getRol() == RolEmpleado.RECEPCIONISTA) {

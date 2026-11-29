@@ -4,12 +4,11 @@
  */
 package proyectofinalpoo.gui.encargado;
 
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import proyectofinalpoo.Respuesta;
 import proyectofinalpoo.canchas.Cancha;
 import proyectofinalpoo.canchas.GestionCancha;
 import proyectofinalpoo.empleados.Empleado;
@@ -27,11 +26,7 @@ import proyectofinalpoo.servicios.GestionServicio;
  */
 public class VentanaEncargado extends javax.swing.JFrame {
 
-    private final GestionJugador gestionJugador;
     private final GestionReserva gestionReserva;
-    private final GestionServicio gestionServicio;
-    private final GestionPaquete gestionPaquete;
-    private final GestionCancha gestionCancha;
     private VentanaAutenticar ventanaAutenticar;
     private Empleado empleadoSesion;
 
@@ -40,27 +35,21 @@ public class VentanaEncargado extends javax.swing.JFrame {
      *
      * @param gestionJugador
      * @param gestionReserva
+     * @param gestionServicio
+     * @param gestionCancha
+     * @param gestionPaquete
      */
     public VentanaEncargado(GestionJugador gestionJugador, GestionReserva gestionReserva, GestionServicio gestionServicio, GestionPaquete gestionPaquete, GestionCancha gestionCancha) {
         initComponents();
-        this.gestionJugador = gestionJugador;
         this.gestionReserva = gestionReserva;
-        this.gestionServicio = gestionServicio;
-        this.gestionPaquete = gestionPaquete;
-        this.gestionCancha = gestionCancha;
 
         for (Cancha cancha : gestionCancha.buscar()) {
             canchaCombo.addItem(cancha);
         }
 
-        canchaCombo.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent evt) {
-                actualizarTablaAgenda();
-            }
-        });
-
-        actualizarTablaAgenda();
+        fechaField.setText(LocalDate.now().toString());
+        ((DefaultTableModel) agendaTable.getModel()).setRowCount(0);
+        setLocationRelativeTo(null);
     }
 
     public void setVentanaAutenticar(VentanaAutenticar ventanaAutenticar) {
@@ -74,7 +63,6 @@ public class VentanaEncargado extends javax.swing.JFrame {
     @Override
     public void setVisible(boolean b) {
         super.setVisible(b);
-        actualizarTablaAgenda();
     }
 
     /**
@@ -95,6 +83,9 @@ public class VentanaEncargado extends javax.swing.JFrame {
         agendaTable = new javax.swing.JTable();
         iniciarButton = new javax.swing.JButton();
         finalizarButton = new javax.swing.JButton();
+        jLabel3 = new javax.swing.JLabel();
+        fechaField = new javax.swing.JTextField();
+        jButton1 = new javax.swing.JButton();
         cerrarSesionButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -108,18 +99,13 @@ public class VentanaEncargado extends javax.swing.JFrame {
         jLabel2.setText("Cancha:");
 
         agendaTable.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
-            },
+            new Object [][] {},
             new String [] {
-                "N°", "Titular", "Hora", "N° de Jugadores", "Estado"
+                "Horario", "Disponibilidad", "Reserva NÂ°", "Titular", "Estado"
             }
         ) {
             Class[] types = new Class [] {
-                java.lang.Integer.class, java.lang.Object.class, java.lang.String.class, java.lang.Integer.class, java.lang.Object.class
+                java.lang.String.class, java.lang.String.class, java.lang.Integer.class, java.lang.Object.class, java.lang.Object.class
             };
             boolean[] canEdit = new boolean [] {
                 false, false, false, false, false
@@ -157,6 +143,16 @@ public class VentanaEncargado extends javax.swing.JFrame {
             }
         });
 
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jLabel3.setText("Fecha:");
+
+        jButton1.setText("Consultar");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                consultarButtonActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -165,19 +161,25 @@ public class VentanaEncargado extends javax.swing.JFrame {
                 .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 132, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jLabel2)
-                        .addGap(18, 18, 18)
-                        .addComponent(canchaCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 96, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 750, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(iniciarButton)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(finalizarButton)))
-                        .addGap(0, 0, Short.MAX_VALUE)))
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 132, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jLabel3)
+                        .addGap(18, 18, 18)
+                        .addComponent(fechaField, javax.swing.GroupLayout.PREFERRED_SIZE, 96, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jLabel2)
+                        .addGap(18, 18, 18)
+                        .addComponent(canchaCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 96, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap())
         );
         jPanel1Layout.setVerticalGroup(
@@ -187,7 +189,10 @@ public class VentanaEncargado extends javax.swing.JFrame {
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel1)
                     .addComponent(jLabel2)
-                    .addComponent(canchaCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(canchaCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel3)
+                    .addComponent(fechaField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jButton1))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -234,15 +239,10 @@ public class VentanaEncargado extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void iniciarButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_iniciarButtonActionPerformed
-        int selectedRow = agendaTable.getSelectedRow();
-
-        if (selectedRow == -1) {
-            JOptionPane.showMessageDialog(this, "Debes seleccionar un registro", "Error", JOptionPane.ERROR_MESSAGE);
+        Reserva reserva = obtenerReservaSeleccionada();
+        if (reserva == null) {
             return;
         }
-
-        int nro = Integer.parseInt(agendaTable.getValueAt(selectedRow, 0).toString());
-        Reserva reserva = gestionReserva.buscar(nro);
 
         if (reserva.getEstado() != EstadoReserva.CONFIRMADA) {
             JOptionPane.showMessageDialog(
@@ -254,27 +254,21 @@ public class VentanaEncargado extends javax.swing.JFrame {
             return;
         }
 
-        Respuesta res = gestionReserva.iniciar(nro, empleadoSesion);
-
-        if (res.isExitoso()) {
-            JOptionPane.showMessageDialog(this, res.getMessage());
-        } else {
-            JOptionPane.showMessageDialog(this, res.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-        }
-
-        actualizarTablaAgenda();
+        FormInicio form = new FormInicio(gestionReserva, reserva, empleadoSesion);
+        form.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                actualizarTablaAgenda();
+            }
+        });
+        form.setVisible(true);
     }//GEN-LAST:event_iniciarButtonActionPerformed
 
     private void finalizarButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_finalizarButtonActionPerformed
-        int selectedRow = agendaTable.getSelectedRow();
-
-        if (selectedRow == -1) {
-            JOptionPane.showMessageDialog(this, "Debes seleccionar un registro", "Error", JOptionPane.ERROR_MESSAGE);
+        Reserva reserva = obtenerReservaSeleccionada();
+        if (reserva == null) {
             return;
         }
-
-        int nro = Integer.parseInt(agendaTable.getValueAt(selectedRow, 0).toString());
-        Reserva reserva = gestionReserva.buscar(nro);
 
         if (reserva.getEstado() != EstadoReserva.EN_JUEGO) {
             JOptionPane.showMessageDialog(
@@ -285,7 +279,7 @@ public class VentanaEncargado extends javax.swing.JFrame {
             );
             return;
         }
-        
+
         FormFacturacion form = new FormFacturacion(gestionReserva, reserva);
 
         form.addWindowListener(new java.awt.event.WindowAdapter() {
@@ -305,37 +299,119 @@ public class VentanaEncargado extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_cerrarSesionButtonActionPerformed
 
+    private void consultarButtonActionPerformed(java.awt.event.ActionEvent evt) {
+        consultarAgenda();
+    }
+
     private void actualizarTablaAgenda() {
+        try {
+            LocalDate fecha = LocalDate.parse(fechaField.getText().trim());
+            actualizarTablaAgenda(fecha, (Cancha) canchaCombo.getSelectedItem());
+        } catch (DateTimeParseException | NullPointerException ex) { }
+    }
+
+    private void consultarAgenda() {
+        Cancha canchaSeleccionada = (Cancha) canchaCombo.getSelectedItem();
+        if (canchaSeleccionada == null) {
+            JOptionPane.showMessageDialog(this, "Seleccione una cancha", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        try {
+            LocalDate fecha = LocalDate.parse(fechaField.getText().trim());
+            actualizarTablaAgenda(fecha, canchaSeleccionada);
+        } catch (DateTimeParseException | NullPointerException ex) {
+            JOptionPane.showMessageDialog(this, "Ingrese una fecha válida con formato yyyy-MM-dd", "Fecha inválida", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void actualizarTablaAgenda(LocalDate fecha, Cancha canchaSeleccionada) {
         DefaultTableModel model = (DefaultTableModel) agendaTable.getModel();
         model.setRowCount(0);
-
-        Cancha canchaSeleccionada = (Cancha) canchaCombo.getSelectedItem();
         if (canchaSeleccionada == null) {
             return;
         }
 
-        LocalDate hoy = LocalDate.now();
+        boolean mantenimiento = canchaSeleccionada.getEstado()
+                == proyectofinalpoo.canchas.EstadoCancha.EN_MANTENIMIENTO;
+        for (int hora = 7; hora < 23; hora++) {
+            LocalTime inicio = LocalTime.of(hora, 0);
+            LocalTime fin = inicio.plusHours(1);
+            Reserva reserva = buscarReservaEnHorario(canchaSeleccionada, fecha, inicio, fin);
+            String disponibilidad;
+            if (mantenimiento) {
+                disponibilidad = "EN MANTENIMIENTO";
+            } else if (reserva == null) {
+                disponibilidad = "DISPONIBLE";
+            } else {
+                disponibilidad = "OCUPADO";
+            }
+
+            Object numeroReserva = null;
+            Object titular = "";
+            Object estado = "";
+            if (reserva != null) {
+                numeroReserva = reserva.getNumero();
+                titular = reserva.getTitular();
+                estado = reserva.getEstado();
+            }
+
+            model.addRow(new Object[]{
+                String.format("%02d:00 - %02d:00", hora, hora + 1),
+                disponibilidad,
+                numeroReserva,
+                titular,
+                estado
+            });
+        }
+    }
+
+    private Reserva buscarReservaEnHorario(Cancha cancha, LocalDate fecha,
+            LocalTime inicio, LocalTime fin) {
         for (Reserva reserva : gestionReserva.buscar()) {
-            if (reserva.getCancha().getCod() == canchaSeleccionada.getCod() && reserva.getFecha().equals(hoy) && reserva.getEstado() != EstadoReserva.PENDIENTE) {
-                model.addRow(new Object[]{
-                    reserva.getNumero(),
-                    reserva.getTitular(),
-                    reserva.getHoraInicio() + " - " + reserva.getHoraFin(),
-                    reserva.getParticipantesNro(),
-                    reserva.getEstado()
-                });
+            if (reserva.getCancha().getCod() == cancha.getCod()
+                    && reserva.getFecha().equals(fecha)
+                    && reserva.getEstado() != EstadoReserva.CANCELADA
+                    && inicio.isBefore(reserva.getHoraFin())
+                    && reserva.getHoraInicio().isBefore(fin)) {
+                return reserva;
             }
         }
+        return null;
+    }
+
+    private Reserva obtenerReservaSeleccionada() {
+        int selectedRow = agendaTable.getSelectedRow();
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione una fila de la agenda", "Error", JOptionPane.ERROR_MESSAGE);
+            return null;
+        }
+
+        int modelRow = agendaTable.convertRowIndexToModel(selectedRow);
+        Object numero = agendaTable.getModel().getValueAt(modelRow, 2);
+        if (!(numero instanceof Number)) {
+            JOptionPane.showMessageDialog(this, "La fila seleccionada no contiene una reserva", "Error", JOptionPane.ERROR_MESSAGE);
+            return null;
+        }
+
+        Reserva reserva = gestionReserva.buscar(((Number) numero).intValue());
+        if (reserva == null) {
+            JOptionPane.showMessageDialog(this, "No se encontró la reserva seleccionada", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+        return reserva;
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTable agendaTable;
     private javax.swing.JComboBox<Cancha> canchaCombo;
     private javax.swing.JButton cerrarSesionButton;
+    private javax.swing.JTextField fechaField;
     private javax.swing.JButton finalizarButton;
     private javax.swing.JButton iniciarButton;
+    private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JTabbedPane jTabbedPane1;

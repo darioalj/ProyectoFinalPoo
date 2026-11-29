@@ -45,6 +45,7 @@ public class FormModificarCancha extends javax.swing.JFrame {
         estadoCombo.setSelectedItem(cancha.getEstado());
 
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -151,11 +152,11 @@ public class FormModificarCancha extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void continuarButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_continuarButtonActionPerformed
-        String nombre = nombreField.getText();
+        String nombre = nombreField.getText().trim();
 
         int capacidad;
         try {
-            capacidad = Integer.parseInt(capacidadField.getText());
+            capacidad = Integer.parseInt(capacidadField.getText().trim());
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "La capacidad debe ser un número", "Error", JOptionPane.ERROR_MESSAGE);
             return;
@@ -163,7 +164,7 @@ public class FormModificarCancha extends javax.swing.JFrame {
 
         float tarifa;
         try {
-            tarifa = Float.parseFloat(tarifaField.getText());
+            tarifa = Float.parseFloat(tarifaField.getText().trim());
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "La tarifa base debe ser un número", "Error", JOptionPane.ERROR_MESSAGE);
             return;

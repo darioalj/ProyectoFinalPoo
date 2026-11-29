@@ -32,6 +32,7 @@ public class ViewComprobante extends javax.swing.JFrame {
         }
         
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            setLocationRelativeTo(null);
     }
 
     /**
@@ -62,7 +63,12 @@ public class ViewComprobante extends javax.swing.JFrame {
         jScrollPane1.setViewportView(textArea);
 
         continuarButton.setText("Continuar");
-        continuarButton.addActionListener(this::continuarButtonActionPerformed);
+        continuarButton.addActionListener(new java.awt.event.ActionListener() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                continuarButtonActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);

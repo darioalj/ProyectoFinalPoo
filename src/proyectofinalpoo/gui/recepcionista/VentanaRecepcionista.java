@@ -45,6 +45,8 @@ public class VentanaRecepcionista extends javax.swing.JFrame {
         this.gestionServicio = gestionServicio;
         this.gestionPaquete = gestionPaquete;
         this.gestionCancha = gestionCancha;
+
+        setLocationRelativeTo(null);
     }
 
     public void setVentanaAutenticar(VentanaAutenticar ventanaAutenticar) {
@@ -429,7 +431,24 @@ public class VentanaRecepcionista extends javax.swing.JFrame {
     }//GEN-LAST:event_cancelarReservaButtonActionPerformed
 
     private void verDetalleButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_verDetalleButtonActionPerformed
-        // TODO add your handling code here:
+        int selectedRow = reservasTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(this, "Debes seleccionar una reserva", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        int modelRow = reservasTable.convertRowIndexToModel(selectedRow);
+        int numeroReserva = Integer.parseInt(reservasTable.getModel().getValueAt(modelRow, 0).toString());
+        Reserva reserva = gestionReserva.buscar(numeroReserva);
+
+        if (reserva == null) {
+            JOptionPane.showMessageDialog(this, "No se encontró la reserva seleccionada", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        ViewDetalleReserva view = new ViewDetalleReserva(reserva);
+        view.setVisible(true);
     }//GEN-LAST:event_verDetalleButtonActionPerformed
 
     private void confirmarReservaButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_confirmarReservaButtonActionPerformed

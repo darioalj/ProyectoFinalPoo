@@ -42,6 +42,10 @@ public class GestionJugador implements IGestion<Jugador> {
             return new Respuesta(false, "Complete los datos obligatorios del jugador");
         }
 
+        if (jugador.getDni() != dni && alm.findOne(jugador.getDni()) != null) {
+            return new Respuesta(false, "Ya existe un jugador con el DNI ingresado");
+        }
+
         alm.update(dni, jugador);
         return new Respuesta(true, "Jugador modificado correctamente");
     }

@@ -14,12 +14,17 @@ public class GestionFacturacion {
     }
 
     public Respuesta emitir(Reserva reserva, TipoComprobante tipo, String ruc, String razonSocial) {
+        if (reserva == null) {
+            return new Respuesta(false, "La reserva es obligatoria");
+        }
+
         if (reserva.getEstado() != EstadoReserva.FINALIZADA) {
             return new Respuesta(false, "Solo se puede facturar una reserva finalizada");
         }
 
-        if (tipo == TipoComprobante.FACTURA && (ruc.isEmpty() || razonSocial.isEmpty())) {
-            return new Respuesta(false, "La factura requiere RUC y razón social");
+        Respuesta validacion = validarDatos(tipo, ruc, razonSocial);
+        if (!validacion.isExitoso()) {
+            return validacion;
         }
 
         Comprobante comprobante = new Comprobante(reserva, tipo, ruc, razonSocial);
@@ -29,5 +34,39 @@ public class GestionFacturacion {
         alm.create(comprobante);
 
         return new Respuesta(true, "Comprobante emitido correctamente");
+    }
+
+    public Comprobante buscarComprobantePorReserva(int numeroReserva) {
+        for (Comprobante comprobante : alm.find()) {
+            if (comprobante.getReserva().getNumero() == numeroReserva) {
+                return comprobante;
+            }
+        }
+        return null;
+    }
+
+    public Respuesta validarDatos(TipoComprobante tipo, String ruc, String razonSocial) {
+        if (tipo == null) {
+            return new Respuesta(false, "Seleccione un tipo de comprobante");
+        }
+
+        if (tipo == TipoComprobante.FACTURA) {
+            if (ruc == null || ruc.trim().isEmpty()
+                    || razonSocial == null || razonSocial.trim().isEmpty()) {
+                return new Respuesta(false, "La factura requiere RUC y razón social");
+            }
+
+            String rucIngresado = ruc.trim();
+            try {
+                long numeroRuc = Long.parseLong(rucIngresado);
+                if (rucIngresado.length() != 11 || numeroRuc <= 0) {
+                    return new Respuesta(false, "El RUC debe tener 11 dígitos numéricos");
+                }
+            } catch (NumberFormatException ex) {
+                return new Respuesta(false, "El RUC debe tener 11 dígitos numéricos");
+            }
+        }
+
+        return new Respuesta(true, "Datos del comprobante válidos");
     }
 }

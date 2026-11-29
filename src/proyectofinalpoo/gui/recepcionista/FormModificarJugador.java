@@ -9,22 +9,25 @@ import javax.swing.JOptionPane;
 import proyectofinalpoo.Respuesta;
 import proyectofinalpoo.jugadores.GestionJugador;
 import proyectofinalpoo.jugadores.Jugador;
+import proyectofinalpoo.jugadores.JugadorRegular;
 
 /**
  *
  * @author N04520
  */
 public class FormModificarJugador extends javax.swing.JFrame {
+
     private final GestionJugador gestion;
     private final Jugador original;
-    
+
     public FormModificarJugador(GestionJugador gestion, Jugador jugador) {
         initComponents();
         this.gestion = gestion;
-        
+
         original = jugador;
-        
+
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -139,7 +142,7 @@ public class FormModificarJugador extends javax.swing.JFrame {
     private void continuarButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_continuarButtonActionPerformed
         String nombres = nombresField.getText();
         String apellidos = apellidosField.getText();
-        
+
         int telefono;
         try {
             telefono = Integer.parseInt(telefonoField.getText());
@@ -147,16 +150,14 @@ public class FormModificarJugador extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "El telefono debe ser un numero", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        
+
         String correo = correoField.getText();
-        
-        original.setNombres(nombres);
-        original.setApellidos(apellidos);
-        original.setTelefono(telefono);
-        original.setCorreo(correo);
-        
-        Respuesta res = gestion.modificar(original.getDni(), original);
-        
+
+        Jugador jugadorModificado = new JugadorRegular(
+                original.getDni(), nombres, apellidos, telefono, correo);
+
+        Respuesta res = gestion.modificar(original.getDni(), jugadorModificado);
+
         if (res.isExitoso()) {
             JOptionPane.showMessageDialog(this, res.getMessage());
             dispose();

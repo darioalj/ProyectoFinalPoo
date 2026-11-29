@@ -83,7 +83,10 @@ public class GestionReportes {
     }
 
     public int cantidadReservasFinalizadas(Jugador jugador) {
-        return jugador == null ? 0 : contarFinalizadas(jugador);
+        if (jugador == null) {
+            return 0;
+        }
+        return contarFinalizadas(jugador);
     }
 
     public float[] ingresos(LocalDate desde, LocalDate hasta) {

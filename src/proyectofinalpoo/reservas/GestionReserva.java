@@ -2,6 +2,7 @@ package proyectofinalpoo.reservas;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import proyectofinalpoo.IGestion;
 import proyectofinalpoo.Respuesta;
 import proyectofinalpoo.empleados.Empleado;
@@ -24,15 +25,15 @@ public class GestionReserva implements IGestion<Reserva> {
     private final AlmacenamientoCancha canchas;
     private final AlmacenamientoJugador jugadores;
     private final AlmacenamientoServicio servicios;
-    private final AlmacenamientoComprobante comprobantes;
     private final GestionFacturacion facturacion;
 
-    public GestionReserva(AlmacenamientoReserva reservas, AlmacenamientoCancha canchas, AlmacenamientoJugador jugadores, AlmacenamientoServicio servicios) {
+    public GestionReserva(AlmacenamientoReserva reservas, AlmacenamientoCancha canchas,
+            AlmacenamientoJugador jugadores, AlmacenamientoServicio servicios,
+            AlmacenamientoComprobante comprobantes) {
         this.reservas = reservas;
         this.canchas = canchas;
         this.jugadores = jugadores;
         this.servicios = servicios;
-        this.comprobantes = new AlmacenamientoComprobante();
         this.facturacion = new GestionFacturacion(comprobantes);
     }
 
@@ -42,12 +43,7 @@ public class GestionReserva implements IGestion<Reserva> {
     }
 
     public Comprobante buscarComprobantePorReserva(int numeroReserva) {
-        for (Comprobante comprobante : comprobantes.find()) {
-            if (comprobante.getReserva().getNumero() == numeroReserva) {
-                return comprobante;
-            }
-        }
-        return null;
+        return facturacion.buscarComprobantePorReserva(numeroReserva);
     }
 
     public Respuesta registrar(Reserva reserva, Empleado recepcionista) {
@@ -62,17 +58,20 @@ public class GestionReserva implements IGestion<Reserva> {
             return new Respuesta(false, "La cancha seleccionada no está disponible para reservas");
         }
 
+        if (reserva.getDuracionHoras() < 1 || reserva.getDuracionHoras() > 3) {
+            return new Respuesta(false, "La duración de la reserva debe ser de 1 a 3 horas");
+        }
+
+        if (!horarioValido(reserva)) {
+            return new Respuesta(false, "La reserva debe estar dentro del horario de atención de 07:00 a 23:00");
+        }
+
         // Verificar que la reserva no se cruce con otra
         Reserva cruce = buscarCruce(reserva);
         if (cruce != null) {
             return new Respuesta(false, "La cancha " + cancha.getNombre()
                     + " ya está reservada de " + cruce.getHoraInicio()
                     + " a " + cruce.getHoraFin());
-        }
-
-        // Verificar que la reserva tenga un horario válido (entre las 08:00 a 23:00 y puede durar de 1 a 3 horas solamente)
-        if (!horarioValido(reserva)) {
-            return new Respuesta(false, "La reserva debe estar dentro del horario 08:00 a 23:00 y durar de 1 a 3 horas");
         }
 
         // Verificar que la cantidad de participantes no supere la capacidad de la cancha
@@ -112,14 +111,11 @@ public class GestionReserva implements IGestion<Reserva> {
     }
 
     private boolean horarioValido(Reserva reserva) {
-        if (reserva.getDuracionHoras() < 1 || reserva.getDuracionHoras() > 3) {
-            return false;
-        }
-
         LocalTime inicio = reserva.getHoraInicio();
-        LocalTime fin = reserva.getHoraFin();
+        int finEnSegundos = inicio.toSecondOfDay() + reserva.getDuracionHoras() * 60 * 60;
 
-        return !inicio.isBefore(LocalTime.of(8, 0)) && !fin.isAfter(LocalTime.of(23, 0));
+        return !inicio.isBefore(LocalTime.of(7, 0))
+                && finEnSegundos <= LocalTime.of(23, 0).toSecondOfDay();
     }
 
     private Reserva buscarCruce(Reserva nueva) {
@@ -216,6 +212,18 @@ public class GestionReserva implements IGestion<Reserva> {
 
         if (reserva == null || reserva.getEstado() != EstadoReserva.EN_JUEGO) {
             return new Respuesta(false, "La reserva no existe o no está en juego");
+        }
+
+        Respuesta validacionComprobante = facturacion.validarDatos(tipo, ruc, razonSocial);
+        if (!validacionComprobante.isExitoso()) {
+            return validacionComprobante;
+        }
+
+        LocalDateTime finProgramado = LocalDateTime.of(reserva.getFecha(), reserva.getHoraInicio())
+                .plusHours(reserva.getDuracionHoras());
+        if (LocalDateTime.now().isBefore(finProgramado)) {
+            String horaFin = finProgramado.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
+            return new Respuesta(false, "No se puede finalizar la reserva antes de su hora de término: " + horaFin);
         }
 
         reserva.cambiarEstado(EstadoReserva.FINALIZADA, "Partido finalizado");

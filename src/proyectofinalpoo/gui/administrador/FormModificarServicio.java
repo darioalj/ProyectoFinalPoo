@@ -30,6 +30,7 @@ public class FormModificarServicio extends javax.swing.JFrame {
         stockField.setText(String.valueOf(servicio.getStockDisponible()));
 
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -132,7 +133,7 @@ public class FormModificarServicio extends javax.swing.JFrame {
                 precioUnitario,
                 stock
         );
-        
+
         servicio.setCodigo(original.getCodigo());
 
         Respuesta res = gestion.modificar(original.getCodigo(), servicio);

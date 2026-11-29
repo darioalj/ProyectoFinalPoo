@@ -15,13 +15,15 @@ import proyectofinalpoo.servicios.ServicioAdicional;
  * @author N04520
  */
 public class FormRegistrarServicio extends javax.swing.JFrame {
+
     private final GestionServicio gestion;
-    
+
     public FormRegistrarServicio(GestionServicio gestion) {
         initComponents();
         this.gestion = gestion;
-        
+
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -102,7 +104,7 @@ public class FormRegistrarServicio extends javax.swing.JFrame {
 
     private void continuarButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_continuarButtonActionPerformed
         String nombre = nombreField.getText();
-        
+
         float precioUnitario;
         try {
             precioUnitario = Float.parseFloat(precioField.getText());
@@ -110,7 +112,7 @@ public class FormRegistrarServicio extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "El precio unitario debe ser un número", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        
+
         int stock;
         try {
             stock = Integer.parseInt(stockField.getText());
@@ -118,11 +120,11 @@ public class FormRegistrarServicio extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "El stock disponible debe ser un número", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        
+
         ServicioAdicional servicio = new ServicioAdicional(nombre, precioUnitario, stock);
-                
+
         Respuesta res = gestion.registrar(servicio);
-        
+
         if (res.isExitoso()) {
             JOptionPane.showMessageDialog(this, res.getMessage());
             dispose();

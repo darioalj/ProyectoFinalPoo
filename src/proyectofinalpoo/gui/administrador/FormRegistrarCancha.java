@@ -19,23 +19,25 @@ import proyectofinalpoo.canchas.GestionCancha;
  * @author N04520
  */
 public class FormRegistrarCancha extends javax.swing.JFrame {
-    private GestionCancha gestion;
-    
+
+    private final GestionCancha gestion;
+
     public FormRegistrarCancha(GestionCancha gestion) {
         initComponents();
         this.gestion = gestion;
-        
+
         for (EstadoCancha rol : EstadoCancha.values()) {
             estadoCombo.addItem(rol);
         }
-        
+
         estadoCombo.setSelectedItem(EstadoCancha.EN_MANTENIMIENTO);
-        
+
         tipoCombo.addItem("Futbol 5");
         tipoCombo.addItem("Futbol 7");
         tipoCombo.addItem("Futbol 11");
-        
+
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -75,8 +77,6 @@ public class FormRegistrarCancha extends javax.swing.JFrame {
         });
 
         jLabel6.setText("Estado");
-
-        estadoCombo.setEnabled(false);
 
         jLabel7.setText("Tipo");
 
@@ -141,40 +141,42 @@ public class FormRegistrarCancha extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void continuarButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_continuarButtonActionPerformed
-        String nombre = nombreField.getText();
-        
+        String nombre = nombreField.getText().trim();
+
         int capacidad;
         try {
-            capacidad = Integer.parseInt(capacidadField.getText());
+            capacidad = Integer.parseInt(capacidadField.getText().trim());
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "La capacidad debe ser un número", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        
+
         float tarifa;
         try {
-            tarifa = Float.parseFloat(tarifaField.getText());
+            tarifa = Float.parseFloat(tarifaField.getText().trim());
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "La tarifa base debe ser un número", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        
+
         String tipoCancha = (String) tipoCombo.getSelectedItem();
-        
+
         Cancha cancha;
-        if (tipoCancha.equalsIgnoreCase("Futbol 5")) {
+        if ("Futbol 5".equalsIgnoreCase(tipoCancha)) {
             cancha = new CanchaFutbol5(nombre, capacidad, tarifa);
-        } else if (tipoCancha.equalsIgnoreCase("Futbol 7")) {
+        } else if ("Futbol 7".equalsIgnoreCase(tipoCancha)) {
             cancha = new CanchaFutbol7(nombre, capacidad, tarifa);
-        } else if (tipoCancha.equalsIgnoreCase("Futbol 11")) {
+        } else if ("Futbol 11".equalsIgnoreCase(tipoCancha)) {
             cancha = new CanchaFutbol11(nombre, capacidad, tarifa);
         } else {
             JOptionPane.showMessageDialog(this, "El tipo seleccionado de cancha no existe", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        
+
+        cancha.setEstado((EstadoCancha) estadoCombo.getSelectedItem());
+
         Respuesta res = gestion.registrar(cancha);
-        
+
         if (res.isExitoso()) {
             JOptionPane.showMessageDialog(this, res.getMessage());
             dispose();

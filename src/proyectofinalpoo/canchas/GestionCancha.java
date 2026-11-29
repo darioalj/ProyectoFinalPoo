@@ -33,8 +33,8 @@ public class GestionCancha implements IGestion<Cancha> {
 
     @Override
     public Respuesta registrar(Cancha data) {
-        if (data == null) {
-            return new Respuesta(false, "La cancha es obligatoria");
+        if (!datosValidos(data)) {
+            return new Respuesta(false, "Ingrese un nombre, una capacidad y una tarifa válidos");
         }
         
         data.setCod(cod);
@@ -48,8 +48,12 @@ public class GestionCancha implements IGestion<Cancha> {
     public Respuesta modificar(int id, Cancha data) {
         Cancha canchaActual = alm.findOne(id);
 
-        if (data == null || canchaActual == null) {
+        if (canchaActual == null) {
             return new Respuesta(false, "La cancha no existe");
+        }
+
+        if (!datosValidos(data)) {
+            return new Respuesta(false, "Ingrese un nombre, una capacidad y una tarifa válidos");
         }
         
         data.setCod(id);
@@ -66,5 +70,16 @@ public class GestionCancha implements IGestion<Cancha> {
 
         alm.delete(id);
         return new Respuesta(true, "La cancha ha sido eliminada");
+    }
+
+    private boolean datosValidos(Cancha cancha) {
+        if (cancha == null
+                || cancha.getNombre() == null
+                || cancha.getNombre().trim().isEmpty()
+                || cancha.getCapacidadMaxima() <= 0
+                || cancha.getTarifaBase() <= 0) {
+            return false;
+        }
+        return true;
     }
 }

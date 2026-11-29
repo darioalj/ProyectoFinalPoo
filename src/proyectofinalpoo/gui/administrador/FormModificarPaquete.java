@@ -49,6 +49,7 @@ public class FormModificarPaquete extends javax.swing.JFrame {
         precioField.setText(String.valueOf(original.getPrecioPromocional()));
 
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
     }
 
     /**

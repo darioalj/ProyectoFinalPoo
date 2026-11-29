@@ -47,6 +47,7 @@ public class FormFacturacion extends javax.swing.JFrame {
         actualizarCamposFactura();
 
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -79,7 +80,12 @@ public class FormFacturacion extends javax.swing.JFrame {
         jLabel4.setText("Cargo por incidencias");
 
         emitirButton.setText("Emitir");
-        emitirButton.addActionListener(this::emitirButtonActionPerformed);
+        emitirButton.addActionListener(new java.awt.event.ActionListener() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                emitirButtonActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -165,8 +171,16 @@ public class FormFacturacion extends javax.swing.JFrame {
                 return;
             }
 
-            if (!ruc.matches("\\d{11}")) {
-                JOptionPane.showMessageDialog(this, "El RUC debe contener solo dígitos numéricos", "Error", JOptionPane.ERROR_MESSAGE);
+            boolean rucValido = ruc.length() == 11;
+            try {
+                long numeroRuc = Long.parseLong(ruc);
+                rucValido = rucValido && numeroRuc > 0;
+            } catch (NumberFormatException ex) {
+                rucValido = false;
+            }
+
+            if (!rucValido) {
+                JOptionPane.showMessageDialog(this, "El RUC debe tener 11 dígitos numéricos", "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
         }

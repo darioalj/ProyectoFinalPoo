@@ -47,7 +47,8 @@ public class ProyectoFinalPoo {
         GestionPaquete gestionPaquete = new GestionPaquete(almacenamientoPaquete);
         GestionServicio gestionServicio = new GestionServicio(almacenamientoServicio, gestionPaquete);
         GestionReserva gestionReserva = new GestionReserva(
-                almacenamientoReserva, almacenamientoCancha, almacenamientoJugador, almacenamientoServicio);
+                almacenamientoReserva, almacenamientoCancha, almacenamientoJugador,
+                almacenamientoServicio, almacenamientoComprobante);
         GestionReportes gestionReportes = new GestionReportes(
                 almacenamientoReserva, almacenamientoJugador, almacenamientoComprobante);
         GestionAcceso gestionAcceso = new GestionAcceso(almacenamientoEmpleado);

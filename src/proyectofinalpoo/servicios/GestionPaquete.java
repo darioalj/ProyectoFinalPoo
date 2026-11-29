@@ -68,7 +68,11 @@ public class GestionPaquete implements IGestion<PaquetePromocional> {
     }
 
     public boolean datosObligatorios(PaquetePromocional paquete) {
-        return paquete != null;
+        return paquete != null
+                && paquete.getNombre() != null
+                && !paquete.getNombre().trim().isEmpty()
+                && paquete.getPrecioPromocional() > 0
+                && paquete.getServicios().length > 0;
     }
 
     @Override

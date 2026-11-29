@@ -14,14 +14,19 @@ public class Reserva {
     private LocalDate fecha;
     private LocalTime horaInicio;
     private int duracionHoras;
+    
     private Jugador[] participantes;
     private int participantesNro;
+    
     private Jugador[] ingresantes;
     private int ingresantesNro;
+    
     private ServicioPedido[] servicios;
     private int serviciosNro;
+    
     private PaquetePromocional[] paquetes;
     private int paquetesNro;
+    
     private EstadoReserva estado;
     private String[] historial;
     private int historialNro;

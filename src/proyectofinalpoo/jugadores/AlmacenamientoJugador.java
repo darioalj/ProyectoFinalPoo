@@ -13,8 +13,7 @@ public class AlmacenamientoJugador implements IAlmacenamiento<Jugador> {
 
     @Override
     public void create(Jugador jugador) {
-        if (jugador == null || jugadoresNro == jugadores.length
-                || findOne(jugador.getDni()) != null) {
+        if (jugador == null || jugadoresNro == jugadores.length) {
             return;
         }
         jugadores[jugadoresNro] = jugador;
@@ -58,9 +57,6 @@ public class AlmacenamientoJugador implements IAlmacenamiento<Jugador> {
         }
         for (int i = 0; i < jugadoresNro; i++) {
             if (jugadores[i].getDni() == dni) {
-                if (jugador.getDni() != dni && findOne(jugador.getDni()) != null) {
-                    return;
-                }
                 jugador.setReservasFinalizadas(jugadores[i].getReservasFinalizadas());
                 jugadores[i] = jugador;
                 actualizarTipo(i);

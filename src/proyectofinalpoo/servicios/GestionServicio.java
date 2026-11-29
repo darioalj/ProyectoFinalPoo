@@ -17,7 +17,7 @@ public class GestionServicio implements IGestion<ServicioAdicional> {
     @Override
     public Respuesta registrar(ServicioAdicional servicio) {
         if (!datosObligatorios(servicio)) {
-            return new Respuesta(false, "Los datos del servicio son obligatorios");
+            return new Respuesta(false, "Ingrese un nombre, un precio mayor que cero y un stock no negativo");
         }
 
         servicio.setCodigo(cod);
@@ -30,7 +30,7 @@ public class GestionServicio implements IGestion<ServicioAdicional> {
     @Override
     public Respuesta modificar(int codigo, ServicioAdicional servicio) {
         if (!datosObligatorios(servicio)) {
-            return new Respuesta(false, "Los datos del servicio son obligatorios");
+            return new Respuesta(false, "Ingrese un nombre, un precio mayor que cero y un stock no negativo");
         }
 
         if (alm.findOne(codigo) == null) {
@@ -59,7 +59,10 @@ public class GestionServicio implements IGestion<ServicioAdicional> {
 
     public boolean datosObligatorios(ServicioAdicional servicio) {
         return servicio != null
-                && !servicio.getNombre().isEmpty();
+                && servicio.getNombre() != null
+                && !servicio.getNombre().trim().isEmpty()
+                && servicio.getPrecioUnitario() > 0
+                && servicio.getStockDisponible() >= 0;
     }
 
     @Override

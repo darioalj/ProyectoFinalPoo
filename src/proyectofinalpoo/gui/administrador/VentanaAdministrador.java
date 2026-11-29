@@ -53,6 +53,7 @@ public class VentanaAdministrador extends javax.swing.JFrame {
         this.gestionServicio = gestionServicio;
         this.gestionPaquete = gestionPaquete;
         this.gestionReportes = gestionReportes;
+        setLocationRelativeTo(null);
     }
 
     public void setVentanaAutenticar(VentanaAutenticar ventanaAutenticar) {
@@ -66,10 +67,10 @@ public class VentanaAdministrador extends javax.swing.JFrame {
         actualizarTablaCancha();
         actualizarTablaServicio();
         actualizarTablaPaquete();
-        
-        generarReporteIngresos(obtenerRangoSilencioso(inicioIngresosField.getText(), finIngresosField.getText()));
+
+        generarReporteIngresos(obtenerRango(inicioIngresosField.getText(), finIngresosField.getText(), false));
         generarReporteJugadores();
-        generarReporteOcupacion(obtenerRangoSilencioso(inicioOcupacionField.getText(), finOcupacionField.getText()));
+        generarReporteOcupacion(obtenerRango(inicioOcupacionField.getText(), finOcupacionField.getText(), false));
         generarReporteProductividad();
     }
 
@@ -1085,21 +1086,21 @@ public class VentanaAdministrador extends javax.swing.JFrame {
 
     private void cerrarSesionButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cerrarSesionButtonActionPerformed
         dispose();
-        
+
         if (ventanaAutenticar != null) {
             ventanaAutenticar.mostrarInicioSesion();
         }
     }//GEN-LAST:event_cerrarSesionButtonActionPerformed
 
     private void generarReporteOcupacionButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_generarReporteOcupacionButtonActionPerformed
-        LocalDate[] rango = obtenerRango(inicioOcupacionField.getText(), finOcupacionField.getText());
+        LocalDate[] rango = obtenerRango(inicioOcupacionField.getText(), finOcupacionField.getText(), true);
         if (rango != null) {
             generarReporteOcupacion(rango);
         }
     }//GEN-LAST:event_generarReporteOcupacionButtonActionPerformed
 
     private void generarReporteIngresosButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_generarReporteIngresosButtonActionPerformed
-        LocalDate[] rango = obtenerRango(inicioIngresosField.getText(), finIngresosField.getText());
+        LocalDate[] rango = obtenerRango(inicioIngresosField.getText(), finIngresosField.getText(), true);
         if (rango != null) {
             generarReporteIngresos(rango);
         }
@@ -1120,11 +1121,17 @@ public class VentanaAdministrador extends javax.swing.JFrame {
             return;
         }
 
+        int totalHoras = 0;
+        float totalPorcentaje = 0;
+
         for (Cancha cancha : gestionCancha.buscar()) {
             String nombre = cancha.getNombre();
 
             float horas = gestionReportes.horasReservadas(cancha.getCod(), rango[0], rango[1]);
             float porcentaje = gestionReportes.porcentajeOcupacion(cancha.getCod(), rango[0], rango[1]);
+
+            totalHoras += horas;
+            totalPorcentaje += porcentaje;
 
             model.addRow(new Object[]{
                 nombre,
@@ -1133,73 +1140,118 @@ public class VentanaAdministrador extends javax.swing.JFrame {
                 String.format(Locale.US, "%.2f%%", porcentaje)
             });
         }
+
+        model.addRow(new Object[]{
+            "TOTAL",
+            totalHoras,
+            String.format(Locale.US, "%.2f%%", totalPorcentaje)
+        });
     }
 
     private void generarReporteIngresos(LocalDate[] rango) {
         DefaultTableModel model = (DefaultTableModel) reporteIngresosButon.getModel();
         model.setRowCount(0);
+
         if (rango == null) {
             return;
         }
 
         float[] ingresos = gestionReportes.ingresos(rango[0], rango[1]);
+
         model.addRow(new Object[]{
             ingresos[0],
             ingresos[1],
             ingresos[2]
+        });
+
+        model.addRow(new Object[]{
+            "",
+            "TOTAL",
+            ingresos[0] + ingresos[1] + ingresos[2]
         });
     }
 
     private void generarReporteProductividad() {
         DefaultTableModel modelRecepcionistas = (DefaultTableModel) reporteProductividadRecepcionistaTable.getModel();
         DefaultTableModel modelEncargados = (DefaultTableModel) reporteProductividadEncargadoTable.getModel();
+
         modelRecepcionistas.setRowCount(0);
         modelEncargados.setRowCount(0);
 
+        int totalRecepcionistas = 0;
+        int totalEncargados = 0;
+
         for (Empleado empleado : gestionEmpleado.buscar()) {
             int[] productividad = gestionReportes.productividad(empleado);
+
             if (empleado.getRol() == RolEmpleado.RECEPCIONISTA) {
-                modelRecepcionistas.addRow(new Object[]{empleado, productividad[0]});
+                totalRecepcionistas += productividad[0];
+                modelRecepcionistas.addRow(new Object[]{
+                    empleado,
+                    productividad[0]
+                });
+
             } else if (empleado.getRol() == RolEmpleado.ENCARGADO) {
-                modelEncargados.addRow(new Object[]{empleado, productividad[1]});
+                totalEncargados += productividad[1];
+                modelEncargados.addRow(new Object[]{
+                    empleado,
+                    productividad[1]
+                });
             }
         }
+
+        modelRecepcionistas.addRow(new Object[]{
+            "TOTAL",
+            totalRecepcionistas
+        });
+
+        modelEncargados.addRow(new Object[]{
+            "TOTAL",
+            totalEncargados
+        });
     }
 
     private void generarReporteJugadores() {
         DefaultTableModel model = (DefaultTableModel) reporteJugadorTable.getModel();
         model.setRowCount(0);
 
+        int totalReservas = 0;
+
         for (Jugador jugador : gestionReportes.jugadoresConMasReservasFinalizadas()) {
+            int cantidad = gestionReportes.cantidadReservasFinalizadas(jugador);
+
+            totalReservas += cantidad;
+
             model.addRow(new Object[]{
                 jugador,
-                gestionReportes.cantidadReservasFinalizadas(jugador)
+                cantidad
             });
         }
+
+        model.addRow(new Object[]{
+            "TOTAL",
+            totalReservas
+        });
     }
 
-    private LocalDate[] obtenerRango(String inicioTexto, String finTexto) {
+    private LocalDate[] obtenerRango(String inicioTexto, String finTexto, boolean mostrarError) {
         try {
             LocalDate inicio = LocalDate.parse(inicioTexto.trim());
             LocalDate fin = LocalDate.parse(finTexto.trim());
+
             if (fin.isBefore(inicio)) {
-                JOptionPane.showMessageDialog(this, "La fecha de fin debe ser igual o posterior a la fecha de inicio (yyyy-MM-dd)", "Rango de fechas inválido", JOptionPane.ERROR_MESSAGE);
+                if (mostrarError) {
+                    JOptionPane.showMessageDialog(this, "La fecha de fin debe ser igual o posterior a la fecha de inicio (yyyy-MM-dd)", "Rango de fechas inválido", JOptionPane.ERROR_MESSAGE);
+                }
                 return null;
             }
 
             return new LocalDate[]{inicio, fin};
-        } catch (DateTimeParseException | NullPointerException ex) {
-            JOptionPane.showMessageDialog(this, "Ingrese fechas válidas con formato yyyy-MM-dd", "Rango de fechas inválido", JOptionPane.ERROR_MESSAGE);
-            return null;
-        }
-    }
 
-    private LocalDate[] obtenerRangoSilencioso(String inicioTexto, String finTexto) {
-        try {
-            LocalDate inicio = LocalDate.parse(inicioTexto.trim());
-            LocalDate fin = LocalDate.parse(finTexto.trim());
-            return fin.isBefore(inicio) ? null : new LocalDate[]{inicio, fin};
         } catch (DateTimeParseException | NullPointerException ex) {
+            if (mostrarError) {
+                JOptionPane.showMessageDialog(this, "Ingrese fechas válidas con formato yyyy-MM-dd", "Rango de fechas inválido", JOptionPane.ERROR_MESSAGE);
+            }
             return null;
         }
     }

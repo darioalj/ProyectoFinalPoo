@@ -19,22 +19,24 @@ import proyectofinalpoo.servicios.ServicioAdicional;
  * @author N04520
  */
 public class FormRegistrarPaquete extends javax.swing.JFrame {
+
     private final GestionPaquete gestionPaquete;
-    
+
     public FormRegistrarPaquete(GestionPaquete gestionPaquete, GestionServicio gestionServicio) {
         initComponents();
         this.gestionPaquete = gestionPaquete;
-        
+
         ServicioAdicional[] servicios = gestionServicio.buscar();
-        
+
         DefaultListModel<ServicioAdicional> modelo = new DefaultListModel<>();
         for (ServicioAdicional servicio : servicios) {
             modelo.addElement(servicio);
         }
-        
+
         serviciosList.setModel(modelo);
-        
+
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -120,7 +122,7 @@ public class FormRegistrarPaquete extends javax.swing.JFrame {
 
     private void continuarButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_continuarButtonActionPerformed
         String nombre = nombreField.getText();
-        
+
         float precio;
         try {
             precio = Float.parseFloat(precioField.getText());
@@ -128,17 +130,17 @@ public class FormRegistrarPaquete extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "El precio promocional debe ser un número", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        
+
         PaquetePromocional paquete = new PaquetePromocional(nombre, precio);
-        
+
         List<ServicioAdicional> seleccionados = serviciosList.getSelectedValuesList();
-        
+
         for (ServicioAdicional servicio : seleccionados) {
             paquete.agregarServicio(servicio);
         }
-                
+
         Respuesta res = gestionPaquete.registrar(paquete);
-        
+
         if (res.isExitoso()) {
             JOptionPane.showMessageDialog(this, res.getMessage());
             dispose();

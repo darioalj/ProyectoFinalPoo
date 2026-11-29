@@ -16,17 +16,19 @@ import proyectofinalpoo.empleados.RolEmpleado;
  * @author N04520
  */
 public class FormRegistrarEmpleado extends javax.swing.JFrame {
+
     private GestionEmpleado gestion;
-    
+
     public FormRegistrarEmpleado(GestionEmpleado gestion) {
         initComponents();
         this.gestion = gestion;
-        
+
         for (RolEmpleado rol : RolEmpleado.values()) {
             rolCombo.addItem(rol);
         }
-        
+
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -138,21 +140,21 @@ public class FormRegistrarEmpleado extends javax.swing.JFrame {
     private void continuarButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_continuarButtonActionPerformed
         int dni;
         try {
-            dni =  Integer.parseInt(dniField.getText());
+            dni = Integer.parseInt(dniField.getText());
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "El DNI debe ser un numero", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        
+
         String nombres = nombresField.getText();
         String apellidos = apellidosField.getText();
         String usuario = usuarioField.getText();
         String password = new String(passwordField.getPassword());
         RolEmpleado rol = (RolEmpleado) rolCombo.getSelectedItem();
-        
+
         Empleado empleado = new Empleado(dni, nombres, apellidos, usuario, password, rol);
         Respuesta res = gestion.registrar(empleado);
-        
+
         if (res.isExitoso()) {
             JOptionPane.showMessageDialog(this, res.getMessage());
             dispose();

@@ -16,13 +16,15 @@ import proyectofinalpoo.jugadores.JugadorRegular;
  * @author N04520
  */
 public class FormRegistrarJugador extends javax.swing.JFrame {
+
     private final GestionJugador gestion;
-    
+
     public FormRegistrarJugador(GestionJugador gestion) {
         initComponents();
         this.gestion = gestion;
-        
+
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -135,15 +137,15 @@ public class FormRegistrarJugador extends javax.swing.JFrame {
     private void continuarButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_continuarButtonActionPerformed
         int dni;
         try {
-            dni =  Integer.parseInt(dniField.getText());
+            dni = Integer.parseInt(dniField.getText());
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "El DNI debe ser un numero", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        
+
         String nombres = nombresField.getText();
         String apellidos = apellidosField.getText();
-        
+
         int telefono;
         try {
             telefono = Integer.parseInt(telefonoField.getText());
@@ -151,13 +153,13 @@ public class FormRegistrarJugador extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "El telefono debe ser un numero", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        
+
         String correo = correoField.getText();
-        
+
         Jugador jugador = new JugadorRegular(dni, nombres, apellidos, telefono, correo);
-        
+
         Respuesta res = gestion.registrar(jugador);
-        
+
         if (res.isExitoso()) {
             JOptionPane.showMessageDialog(this, res.getMessage());
             dispose();
